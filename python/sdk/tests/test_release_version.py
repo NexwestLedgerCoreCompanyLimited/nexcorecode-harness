@@ -72,15 +72,15 @@ def test_pep440_version_spells_a_prerelease_the_python_way() -> None:
 
 def test_macos_wheel_tag_does_not_claim_unsupported_node_platforms() -> None:
     assert build_python_release.PLATFORMS["macos-arm64"][0] == "macosx_14_0_arm64"
-    assert build_python_release.PLATFORMS["macos-arm64"][1] == "deepseek-harness-sdk-runtime-macos-arm64"
+    assert build_python_release.PLATFORMS["macos-arm64"][1] == "nexcorecode-harness-sdk-runtime-macos-arm64"
     assert build_python_release.PLATFORMS["macos-x64"][0] == "macosx_14_0_x86_64"
-    assert build_python_release.PLATFORMS["macos-x64"][1] == "deepseek-harness-sdk-runtime-macos-x64"
+    assert build_python_release.PLATFORMS["macos-x64"][1] == "nexcorecode-harness-sdk-runtime-macos-x64"
 
 
 def test_windows_wheel_tag_and_payload_are_x64_only() -> None:
     assert build_python_release.PLATFORMS["win-x64"] == (
         "win_amd64",
-        "deepseek-harness-sdk-runtime-win-x64.exe",
+        "nexcorecode-harness-sdk-runtime-win-x64.exe",
     )
     assert not any(name.startswith("win-") and name != "win-x64" for name in build_python_release.PLATFORMS)
 
@@ -112,7 +112,7 @@ def test_copy_package_omits_generated_carriers_before_staging_one_target(tmp_pat
     source = tmp_path / "source"
     module = source / "src/nexcorecode_harness_runtime"
     for path in ("runtime/macos-arm64/primary-runtime/runtime.json", "runtime/node/package.json",
-                 "runtime/deepseek-harness-sdk-runtime-win-x64.exe", "__init__.py", "_resources.py"):
+                 "runtime/nexcorecode-harness-sdk-runtime-win-x64.exe", "__init__.py", "_resources.py"):
         file = module / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.touch()
@@ -128,7 +128,7 @@ def test_copy_package_omits_generated_carriers_before_staging_one_target(tmp_pat
 def test_stage_runtime_copies_platform_payload(
     tmp_path: Path, target: str, with_helper: bool
 ) -> None:
-    executable = tmp_path / f"deepseek-harness-sdk-runtime-{target}"
+    executable = tmp_path / f"nexcorecode-harness-sdk-runtime-{target}"
     executable.write_bytes(b"runtime")
     executable.chmod(0o755)
     expected = {executable.name: b"runtime"}
@@ -149,7 +149,7 @@ def test_stage_runtime_copies_platform_payload(
     office_asset = office / "node_modules" / "@deepseek-ai" / "libreoffice-kit-wasm" / "assets" / "soffice.data"
     office_asset.parent.mkdir(parents=True)
     office_asset.write_bytes(b"office data")
-    resources = executable.with_name(executable.name.removeprefix("deepseek-harness-sdk-runtime-").removesuffix(".exe"))
+    resources = executable.with_name(executable.name.removeprefix("nexcorecode-harness-sdk-runtime-").removesuffix(".exe"))
     resource = resources / "downloads.json"
     resource.parent.mkdir(parents=True)
     resource.write_text("{}\n")
@@ -160,7 +160,7 @@ def test_stage_runtime_copies_platform_payload(
     runtime_dir = destination / "src" / "nexcorecode_harness_runtime" / "runtime"
     assert {
         path.name: path.read_bytes()
-        for path in runtime_dir.glob("deepseek-harness-sdk-runtime-*")
+        for path in runtime_dir.glob("nexcorecode-harness-sdk-runtime-*")
         if path.is_file()
     } == expected
     assert not (runtime_dir / office.name).exists()
@@ -182,12 +182,12 @@ def test_stage_runtime_rejects_a_noncanonical_executable_name(tmp_path: Path) ->
     executable = tmp_path / "renamed.exe"
     executable.write_bytes(b"runtime")
 
-    with pytest.raises(ValueError, match="must be named deepseek-harness-sdk-runtime-win-x64.exe"):
+    with pytest.raises(ValueError, match="must be named nexcorecode-harness-sdk-runtime-win-x64.exe"):
         build_python_release.stage_runtime(
             tmp_path / "staging",
             "1.2.3",
             executable,
-            "deepseek-harness-sdk-runtime-win-x64.exe",
+            "nexcorecode-harness-sdk-runtime-win-x64.exe",
         )
 
 

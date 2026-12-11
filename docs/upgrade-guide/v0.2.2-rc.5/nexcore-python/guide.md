@@ -18,10 +18,12 @@ The Python distributions and modules have new names:
 | runtime distribution `deepseek-harness-runtime-bin` | `nexcorecode-harness-runtime-bin` |
 | runtime module `deepseek_harness_runtime` | `nexcorecode_harness_runtime` |
 | runtime console command `dsh` | `nexcore`, with `dsh` kept as an alias |
+| runtime executable `deepseek-harness-sdk-runtime-<platform>-<arch>` | `nexcorecode-harness-sdk-runtime-<platform>-<arch>` |
+| default resource cache `~/.cache/deepseek-harness/resources` | `~/.cache/nexcorecode-harness/resources` |
 
 The SDK's classes, functions and options are unchanged, so only the import lines change. The old module names are not kept as aliases, so code that still imports `deepseek_harness` fails with `ModuleNotFoundError`.
 
-The runtime's executables, `deepseek-harness-sdk-runtime-<platform>-<arch>`, and the `DSH_RUNTIME_MODE`, `DSH_RESOURCE_CACHE` and `DSH_OFFICE_SIDECAR` variables keep their names in this release.
+The runtime downloads the Office sidecar again into the new cache directory, so the old directory `~/.cache/deepseek-harness` can be deleted after the upgrade. A `DSH_RESOURCE_CACHE` value overrides the default as before. The `DSH_RUNTIME_MODE`, `DSH_RESOURCE_CACHE` and `DSH_OFFICE_SIDECAR` variables keep their names in this release.
 
 ## Migration
 

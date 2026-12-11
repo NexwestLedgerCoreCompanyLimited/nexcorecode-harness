@@ -4,7 +4,7 @@ Two runtime carriers coexist under ``runtime/``, both injected by the repo's
 ``scripts/build-exe-for-python-sdk.ts`` build (neither is checked into git):
 
 - **exe (production)**: single-file Node executables named
-  ``deepseek-harness-sdk-runtime-<platform>-<arch>`` for Linux/macOS and an
+  ``nexcorecode-harness-sdk-runtime-<platform>-<arch>`` for Linux/macOS and an
   ``.exe`` counterpart for Windows. Each has a sibling ripgrep executable;
   macOS also uses a sibling ``-spawn-helper``. The target machine needs no
   Node installation.
@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 from ._resources import validate_downloads, validate_resources, office_launch_args
 
-PACKAGE_METADATA_FILENAME = "deepseek-harness-runtime.json"
+PACKAGE_METADATA_FILENAME = "nexcorecode-harness-runtime.json"
 
 RUNTIME_MODE_ENV_VAR = "DSH_RUNTIME_MODE"
 
@@ -68,7 +68,7 @@ def bundled_runtime_path() -> Path:
     """
     tag = _current_platform_tag()
     extension = ".exe" if tag.startswith("win-") else ""
-    path = bundled_package_dir() / "runtime" / f"deepseek-harness-sdk-runtime-{tag}{extension}"
+    path = bundled_package_dir() / "runtime" / f"nexcorecode-harness-sdk-runtime-{tag}{extension}"
     if not path.is_file():
         raise FileNotFoundError(
             f"nexcorecode-harness-runtime-bin is missing the runtime executable at {path}. "
