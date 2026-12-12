@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library that defines format 1 of `nexcore-pack.json`, the manifest of a NexCore Pack, and validates it. Validation reports every invalid or unknown field by its path in one pass, so a Pack author can fix them all at once. `widenedPermissions` tells a loader whether an upgrade asks for more than the user consented to. The Pack loader in [the open-core milestones](../../../plans/nexcorecode-open-core.md) is its first consumer; nothing in the shipped product calls it yet. This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library that defines format 1 of `nexcore-pack.json`, the manifest of a NexCore Pack, and validates it. Validation reports every invalid or unknown field by its path in one pass, so a Pack author can fix them all at once. `widenedPermissions` tells a loader whether an upgrade asks for more than the user consented to. The Pack loader in [the open-core milestones](../../../plans/nexcorecode-open-core.md) is its first consumer; nothing in the shipped product calls it yet. This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 

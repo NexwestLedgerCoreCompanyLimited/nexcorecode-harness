@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
@@ -119,6 +119,7 @@ describe('readSignedPackIndex', () => {
     expect(read('not json')).toMatchObject({ ok: false, reason: 'malformed' })
     expect(read('[]')).toMatchObject({ ok: false, reason: 'malformed' })
     expect(read(envelope(document(), main, { format: 1 }))).toMatchObject({ ok: false, reason: 'unsupported-format' })
+    expect(read(envelope(document(), main, { format: undefined }))).toMatchObject({ ok: false, reason: 'unsupported-format', message: 'format missing is not 2' })
     expect(read(envelope(document(), main, { signature: 'not base64url!' }))).toMatchObject({ ok: false, reason: 'malformed' })
     expect(read(envelope(document(), main, { payload: 7 }))).toMatchObject({ ok: false, reason: 'malformed' })
   })
@@ -195,6 +196,10 @@ describe('parsePackIndex', () => {
     [{ plugins: [pack({ versions: [version({ pack: { permissions: { filesystem: 'none' }, evals: [{ provider: 'p', model: 'm', passed: 0, total: 0, evaluatedAt: 1 }] } })] })] }, '$.plugins[0].versions[0].pack.evals[0].total'],
     [{ plugins: [pack({ versions: [version({ pack: { permissions: { filesystem: 'none' }, evals: [{ provider: 'p', model: 'm', passed: 1, total: 1, evaluatedAt: 1790476900000 }] } })] })] }, '$.plugins[0].versions[0].pack.evals[0].evaluatedAt'],
     [{ plugins: [{ name: '@scope/dsh-foo', versions: [version()] }] }, '$.plugins[0].versions[0].pack'],
+    [{ plugins: [pack({ versions: [version({ pack: null })] })] }, '$.plugins[0].versions[0].pack'],
+    [{ plugins: [pack({ versions: [version({ pack: { permissions: { filesystem: 'none' }, evals: 'all passed' } })] })] }, '$.plugins[0].versions[0].pack.evals'],
+    [{ plugins: [pack({ versions: [version({ pack: { permissions: { filesystem: 'none' }, evals: Array.from({ length: 33 }, () => ({})) } })] })] }, '$.plugins[0].versions[0].pack.evals'],
+    [{ plugins: [pack({ versions: [version({ pack: { permissions: { filesystem: 'none' }, evals: [{ provider: 'p', model: 'm', passed: -1, total: 1, evaluatedAt: 1 }] } })] })] }, '$.plugins[0].versions[0].pack.evals[0].passed'],
   ])('rejects %j at %s', (overrides, path) => {
     expect(rejection(document(overrides)).path).toBe(path)
   })

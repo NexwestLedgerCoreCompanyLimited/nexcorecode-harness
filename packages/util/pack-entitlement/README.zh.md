@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-无运行时依赖的库：离线校验付费 NexCore Pack 的已签名许可证文件，并判定某个 Pack 的权益是否获准。它实现[开源核心计划](../../../plans/nexcorecode-harness.md#12-open-core-business-model)中的权益规则：离线校验已签名的许可证文件、到期后留有宽限期、拒绝时给出明确且可操作的说明、免费核心不受任何限制。[开源核心里程碑](../../../plans/nexcorecode-open-core.md)中计划的 Pack 加载器是它的第一个使用方；目前已发布的产品中还没有任何代码调用它。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.0（`LicenseRef-NexCoreCode-1.0`）许可；见 [LICENSING.md](../../../LICENSING.md)。
+无运行时依赖的库：离线校验付费 NexCore Pack 的已签名许可证文件，并判定某个 Pack 的权益是否获准。它实现[开源核心计划](../../../plans/nexcorecode-harness.md#12-open-core-business-model)中的权益规则：离线校验已签名的许可证文件、到期后留有宽限期、拒绝时给出明确且可操作的说明、免费核心不受任何限制。[开源核心里程碑](../../../plans/nexcorecode-open-core.md)中计划的 Pack 加载器是它的第一个使用方；目前已发布的产品中还没有任何代码调用它。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.1（`LicenseRef-NexCoreCode-1.1`）许可；见 [LICENSING.md](../../../LICENSING.md)。
 
 ## 目录
 

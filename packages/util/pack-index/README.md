@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library that reads the NexCore Pack index a Pack browser and the `nexcore pack` command will list Packs from. The index file is a signed envelope: the index JSON as base64url bytes, an Ed25519 signature over exactly those bytes, and the id of the index key that made it; nothing inside is read until the signature checks against a key the caller trusts. The index itself is format 1 of [plugin-market-index](../plugin-market-index/README.md) plus Pack fields, and Pack permissions are checked by [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library that reads the NexCore Pack index a Pack browser and the `nexcore pack` command will list Packs from. The index file is a signed envelope: the index JSON as base64url bytes, an Ed25519 signature over exactly those bytes, and the id of the index key that made it; nothing inside is read until the signature checks against a key the caller trusts. The index itself is format 1 of [plugin-market-index](../plugin-market-index/README.md) plus Pack fields, and Pack permissions are checked by [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 
@@ -27,6 +27,13 @@ Library that reads the NexCore Pack index a Pack browser and the `nexcore pack` 
 It is a library, not a service or plugin: no `ctx` and no registrations. A caller fetches the index file, passes its text with the index keys it trusts, and lists Packs only from an accepted result:
 
 ```ts
+import { isPaidListing, readSignedPackIndex, type PackIndexPlugin, type TrustedIndexKey } from '@nexcorecode/harness-pack-index'
+
+declare const text: string
+declare const indexUrl: string
+declare const trustedKeys: readonly TrustedIndexKey[]
+declare function show(plugin: PackIndexPlugin, paid: boolean): void
+
 const result = readSignedPackIndex(text, { trustedKeys, indexUrl })
 if (!result.ok) throw new Error(`${result.reason}: ${result.message}`)
 for (const plugin of result.index.plugins) show(plugin, isPaidListing(plugin))

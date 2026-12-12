@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 /**
@@ -157,8 +157,8 @@ interface ParsedOptions {
 
 function parseOptions(args: readonly string[], valueNames: readonly string[], flagNames: readonly string[]): ParsedOptions {
   const parsed: ParsedOptions = { positionals: [], values: new Map(), flags: new Set() }
-  for (let position = 0; position < args.length; position += 1) {
-    const argument = args[position] ?? ''
+  const queue = [...args]
+  for (let argument = queue.shift(); argument !== undefined; argument = queue.shift()) {
     if (!argument.startsWith('--')) {
       parsed.positionals.push(argument)
       continue
@@ -167,7 +167,7 @@ function parseOptions(args: readonly string[], valueNames: readonly string[], fl
     if (flagNames.includes(name) && inline === undefined) {
       parsed.flags.add(name)
     } else if (valueNames.includes(name)) {
-      const value = inline ?? args[(position += 1)]
+      const value = inline ?? queue.shift()
       if (value === undefined || value === '') throw new UsageError(`--${name} needs a value`)
       if (parsed.values.has(name)) throw new UsageError(`--${name} given twice`)
       parsed.values.set(name, value)

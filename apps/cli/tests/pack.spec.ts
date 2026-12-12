@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 /** `nexcore pack` reaches the Pack command with this build's keys and the plugin installer. */

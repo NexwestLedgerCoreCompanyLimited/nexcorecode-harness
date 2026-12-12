@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 import { describe, expect, it } from 'vitest'
@@ -145,6 +145,39 @@ describe('validatePackManifest', () => {
     const model = base()
     model.requires = { model: { toolCalling: 'maybe', minContextTokens: 1.5 } }
     expect(issuePaths(validatePackManifest(model))).toEqual(['requires.model.toolCalling', 'requires.model.minContextTokens'])
+  })
+
+  it.each([
+    ['license', 'MIT', ['license'], 'must be an object; found "MIT"'],
+    ['license', { spdx: '!MIT' }, ['license.spdx'], 'must be an SPDX expression or LicenseRef identifier; found "!MIT"'],
+    ['engines', ['>=0.3'], ['engines'], 'must be an object; found a list'],
+    ['requires', true, ['requires'], 'must be an object; found true'],
+    ['requires', { model: null }, ['requires.model'], 'must be an object; found null'],
+    ['permissions', undefined, ['permissions'], 'must be an object; found nothing'],
+    ['permissions', { filesystem: 'none', network: 'example.com' }, ['permissions.network'], 'must be a list; found "example.com"'],
+    ['components', [], ['components'], 'must be an object; found a list'],
+    ['title', { text: 'Design' }, ['title'], 'must be non-empty text of at most 80 characters; found an object'],
+  ])('reports %s set to the wrong kind of value', (field, value, paths, message) => {
+    const input = base()
+    input[field] = value
+    const result = validatePackManifest(input)
+    expect(issuePaths(result)).toEqual(paths)
+    if (!result.ok) expect(result.issues[0]?.message).toBe(message)
+  })
+
+  it('keeps a description and accepts a requires block without model needs', () => {
+    const input = base()
+    input.description = 'Landing pages from a brief.'
+    input.requires = {}
+    const manifest = valid(validatePackManifest(input))
+    expect(manifest.description).toBe('Landing pages from a brief.')
+    expect(manifest.requires).toEqual({})
+  })
+
+  it('rejects a host name longer than DNS allows', () => {
+    const input = base()
+    input.permissions = { filesystem: 'none', network: [`${'a'.repeat(250)}.com`] }
+    expect(issuePaths(validatePackManifest(input))).toEqual(['permissions.network[0]'])
   })
 
   it('rejects a value that is not an object', () => {

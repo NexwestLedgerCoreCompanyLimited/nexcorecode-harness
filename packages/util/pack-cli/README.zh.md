@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`nexcore pack` 背后的库。它从已签名的 [Pack 索引](../pack-index/README.zh.md) 列出 Pack，在显示所请求的权限后把精确版本安装到 profile，移除 Pack，并导入和查看 [pack-gate](../pack-gate/README.zh.md) 检查的许可证文件。[CLI](../../../apps/cli/README.zh.md) 把它连接到终端、本构建信任的密钥以及 `nexcore plugin` 安装器。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.0（`LicenseRef-NexCoreCode-1.0`）许可；见 [LICENSING.md](../../../LICENSING.md)。
+`nexcore pack` 背后的库。它从已签名的 [Pack 索引](../pack-index/README.zh.md) 列出 Pack，在显示所请求的权限后把精确版本安装到 profile，移除 Pack，并导入和查看 [pack-gate](../pack-gate/README.zh.md) 检查的许可证文件。[CLI](../../../apps/cli/README.zh.md) 把它连接到终端、本构建信任的密钥以及 `nexcore plugin` 安装器。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.1（`LicenseRef-NexCoreCode-1.1`）许可；见 [LICENSING.md](../../../LICENSING.md)。
 
 ## 目录
 

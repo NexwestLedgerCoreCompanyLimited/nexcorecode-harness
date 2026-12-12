@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library behind `nexcore pack`. It lists Packs from a signed [Pack index](../pack-index/README.md), installs an exact version into a profile after showing the permissions it asks for, removes a Pack, and imports and inspects the license files that [pack-gate](../pack-gate/README.md) checks. The [CLI](../../../apps/cli/README.md) wires it to the terminal, this build's trusted keys and the `nexcore plugin` installer. This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library behind `nexcore pack`. It lists Packs from a signed [Pack index](../pack-index/README.md), installs an exact version into a profile after showing the permissions it asks for, removes a Pack, and imports and inspects the license files that [pack-gate](../pack-gate/README.md) checks. The [CLI](../../../apps/cli/README.md) wires it to the terminal, this build's trusted keys and the `nexcore plugin` installer. This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 

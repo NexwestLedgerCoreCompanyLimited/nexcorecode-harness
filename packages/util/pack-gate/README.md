@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library that decides whether a NexCore Pack may be mounted. A free Pack passes without reading anything, so the free core never needs an account. A paid Pack passes only when a license file in the NexCoreCode home is signed by a trusted issuer key and grants the entitlement its manifest declares; otherwise the refusal says what was wrong with each license file and where to put one. It builds on [pack-entitlement](../pack-entitlement/README.md) and [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library that decides whether a NexCore Pack may be mounted. A free Pack passes without reading anything, so the free core never needs an account. A paid Pack passes only when a license file in the NexCoreCode home is signed by a trusted issuer key and grants the entitlement its manifest declares; otherwise the refusal says what was wrong with each license file and where to put one. It builds on [pack-entitlement](../pack-entitlement/README.md) and [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 
@@ -27,6 +27,14 @@ Library that decides whether a NexCore Pack may be mounted. A free Pack passes w
 It is a library, not a service or plugin: no `ctx` and no registrations. A Pack loader calls `gatePack` with a validated manifest after it checks the Pack's signature and version range and before it mounts any component, and stops when the decision is not `allowed`:
 
 ```ts
+import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
+import { gatePack } from '@nexcorecode/harness-pack-gate'
+import type { PackManifest } from '@nexcorecode/harness-pack-manifest'
+
+declare const manifest: PackManifest
+declare const trustedKeys: readonly TrustedKey[]
+declare const logger: { warn(message: string): void }
+
 const decision = await gatePack(manifest, { trustedKeys })
 if (!decision.allowed) throw new Error(decision.message)
 if (decision.paid && decision.warning) logger.warn(decision.warning)

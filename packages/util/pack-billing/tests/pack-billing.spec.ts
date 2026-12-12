@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 import { generateKeyPairSync, type KeyObject } from 'node:crypto'
@@ -98,6 +98,8 @@ describe('startCheckout', () => {
   it('wraps a provider error and stops waiting after the timeout, aborting the call', async () => {
     const broken = provider({ createCheckout: async () => { throw new Error('connection reset') } })
     expect(await message(startCheckout(broken, REQUEST, { allowedHosts: HOSTS, now: NOW }))).toBe('stub could not create a checkout: connection reset')
+    const thrower = provider({ createCheckout: async () => { throw 'offline' } })
+    expect(await message(startCheckout(thrower, REQUEST, { allowedHosts: HOSTS, now: NOW }))).toBe('stub could not create a checkout: offline')
     let aborted = false
     const slow = provider({
       createCheckout: async (_request, { signal }) => new Promise((_resolve) => {
@@ -144,5 +146,20 @@ describe('collectLicense', () => {
   it('refuses a delivery state it does not know', async () => {
     const odd = provider({ fetchLicense: async () => ({ status: 'refunded' }) as never })
     expect(await message(collectLicense(odd, 'chk_1', REQUEST, VERIFY))).toContain('unknown delivery state')
+  })
+})
+
+describe('createFakeBillingProvider', () => {
+  it('uses the real clock when no clock is given', async () => {
+    const billing = createFakeBillingProvider({ issuer: { keyId: issuer.key.keyId, privateKey: issuer.privateKey } })
+    const link = await startCheckout(billing, REQUEST, { allowedHosts: HOSTS })
+    expect(link.expiresAt.getTime()).toBeGreaterThan(Date.now())
+  })
+
+  it('fails a delivery for a checkout it never created and refuses to pay or fail one', async () => {
+    const billing = fake()
+    expect(await billing.fetchLicense('chk_404', { signal: new AbortController().signal })).toEqual({ status: 'failed', reason: 'no checkout chk_404' })
+    expect(() => { billing.pay('chk_404') }).toThrow('no checkout chk_404')
+    expect(() => { billing.fail('chk_404', 'declined') }).toThrow('no checkout chk_404')
   })
 })

@@ -43,7 +43,7 @@ describe('DSH package license gate', () => {
     expect(inspectDshPackageLicenses(root)).toEqual({
       packageCount: 3,
       failures: [
-        'packages/core/agent/package.json: @nexcorecode/harness-agent must declare "license": "MIT" or "LicenseRef-NexCoreCode-1.0"; found "BSD-3-Clause".',
+        'packages/core/agent/package.json: @nexcorecode/harness-agent must declare "license": "MIT" or "LicenseRef-NexCoreCode-1.1"; found "BSD-3-Clause".',
       ],
     })
   })
@@ -52,7 +52,7 @@ describe('DSH package license gate', () => {
     const root = createWorkspace()
     writeManifest(root, 'packages/util/pack-entitlement/package.json', {
       name: '@nexcorecode/harness-pack-entitlement',
-      license: 'LicenseRef-NexCoreCode-1.0',
+      license: 'LicenseRef-NexCoreCode-1.1',
     })
 
     expect(inspectDshPackageLicenses(root)).toEqual({ packageCount: 2, failures: [] })
@@ -63,7 +63,7 @@ describe('DSH package license gate', () => {
     writeManifest(root, 'packages/core/agent/package.json', { name: '@nexcorecode/harness-agent' })
 
     expect(inspectDshPackageLicenses(root).failures).toEqual([
-      'packages/core/agent/package.json: @nexcorecode/harness-agent must declare "license": "MIT" or "LicenseRef-NexCoreCode-1.0"; found undefined.',
+      'packages/core/agent/package.json: @nexcorecode/harness-agent must declare "license": "MIT" or "LicenseRef-NexCoreCode-1.1"; found undefined.',
     ])
   })
 })

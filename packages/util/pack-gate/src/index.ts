@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 /**
@@ -25,7 +25,7 @@ import {
   type LicenseVerdict,
   type TrustedKey,
 } from '@nexcorecode/harness-pack-entitlement'
-import { isPaidPack, type PackManifest } from '@nexcorecode/harness-pack-manifest'
+import type { PackManifest } from '@nexcorecode/harness-pack-manifest'
 
 /** Path segments of the license directory under the home's `data` category. */
 export const PACK_LICENSE_DIR_SEGMENTS: readonly string[] = ['pack-gate', 'licenses']
@@ -121,10 +121,11 @@ export async function readInstalledLicenses(options: LicenseDirectoryOptions): P
     const verdict = typeof text === 'string' ? verifyLicenseFile(text, verify) : text
     installed.push({ file, verdict })
   }
-  if (names.length > MAX_LICENSE_FILES) {
-    const skipped = names.length - MAX_LICENSE_FILES
+  const [firstSkipped, ...restSkipped] = names.slice(MAX_LICENSE_FILES)
+  if (firstSkipped !== undefined) {
+    const skipped = restSkipped.length + 1
     installed.push({
-      file: names[MAX_LICENSE_FILES] ?? '',
+      file: firstSkipped,
       verdict: {
         status: 'rejected',
         reason: 'too-large',
@@ -147,8 +148,8 @@ export async function readInstalledLicenses(options: LicenseDirectoryOptions): P
  * @throws {Error} When the license directory exists but cannot be listed.
  */
 export async function gatePack(manifest: PackManifest, options: LicenseDirectoryOptions): Promise<PackGateDecision> {
-  if (!isPaidPack(manifest)) return { allowed: true, paid: false }
-  const entitlement = manifest.license.entitlement ?? ''
+  const entitlement = manifest.license.entitlement
+  if (entitlement === undefined) return { allowed: true, paid: false }
   const installed = await readInstalledLicenses(options)
   const verdicts = installed.map(entry => entry.verdict)
   const where = packLicenseDirectoryDisplay(options.home)
@@ -159,14 +160,12 @@ export async function gatePack(manifest: PackManifest, options: LicenseDirectory
   })
   if (!decision.granted) return { allowed: false, paid: true, message: decision.message }
   if (!decision.inGrace) return { allowed: true, paid: true, licenseId: decision.licenseId, inGrace: false }
-  const graceEnd = graceEndOf(verdicts, decision.licenseId)
-  const until = graceEnd ? ` until ${graceEnd.toISOString()}` : ''
   return {
     allowed: true,
     paid: true,
     licenseId: decision.licenseId,
     inGrace: true,
-    warning: `License ${decision.licenseId} for ${manifest.name} has expired; the Pack keeps working${until}. `
+    warning: `License ${decision.licenseId} for ${manifest.name} has expired; the Pack keeps working until ${decision.graceEndsAt.toISOString()}. `
       + `Put a renewed license file in ${where}.`,
   }
 }
@@ -197,14 +196,6 @@ async function readLicenseText(path: string): Promise<string | LicenseVerdict> {
   }
 }
 
-function graceEndOf(verdicts: readonly LicenseVerdict[], licenseId: string): Date | undefined {
-  for (const verdict of verdicts) {
-    if (verdict.status === 'grace' && verdict.license.licenseId === licenseId) return verdict.graceEndsAt
-  }
-  return undefined
-}
-
 function errorCode(error: unknown): string | undefined {
-  if (typeof error !== 'object' || error === null || !('code' in error)) return undefined
-  return typeof error.code === 'string' ? error.code : undefined
+  return error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined
 }

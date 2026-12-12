@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 /**
@@ -75,9 +75,10 @@ export type LicenseVerdict =
   | { status: 'expired'; license: LicensePayload; graceEndedAt: Date }
   | { status: 'rejected'; reason: LicenseRejectionReason; detail: string }
 
-/** A loader's decision for one entitlement. */
+/** A loader's decision for one entitlement; a grant from a license in its grace period carries the end of that period. */
 export type EntitlementDecision =
-  | { granted: true; licenseId: string; inGrace: boolean }
+  | { granted: true; licenseId: string; inGrace: false }
+  | { granted: true; licenseId: string; inGrace: true; graceEndsAt: Date }
   | { granted: false; message: string }
 
 /**
@@ -149,14 +150,14 @@ export function decideEntitlement(
   verdicts: readonly LicenseVerdict[],
   request: { pack: string; entitlement: string; remedy: string },
 ): EntitlementDecision {
-  let graceMatch: LicensePayload | undefined
+  let graceMatch: { license: LicensePayload; graceEndsAt: Date } | undefined
   for (const verdict of verdicts) {
     if (verdict.status === 'rejected' || verdict.status === 'expired') continue
     if (!verdict.license.entitlements.includes(request.entitlement)) continue
     if (verdict.status === 'active') return { granted: true, licenseId: verdict.license.licenseId, inGrace: false }
-    graceMatch ??= verdict.license
+    graceMatch ??= verdict
   }
-  if (graceMatch) return { granted: true, licenseId: graceMatch.licenseId, inGrace: true }
+  if (graceMatch) return { granted: true, licenseId: graceMatch.license.licenseId, inGrace: true, graceEndsAt: graceMatch.graceEndsAt }
   return { granted: false, message: refusal(verdicts, request) }
 }
 

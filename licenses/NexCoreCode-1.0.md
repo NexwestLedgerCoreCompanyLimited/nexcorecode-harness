@@ -4,6 +4,8 @@ Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 SPDX identifier: `LicenseRef-NexCoreCode-1.0`
 
+The [NexCoreCode License 1.1](NexCoreCode-1.1.md) replaced these terms on 2026-12-12. These terms apply only to copies obtained before that date.
+
 The files that [LICENSING.md](../LICENSING.md) assigns to NexCoreCode are licensed under these terms. Files that LICENSING.md assigns to other licenses, including all code that came from DeepSeek Harness, are not covered by these terms.
 
 ## Acceptance

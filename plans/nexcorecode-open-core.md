@@ -5,7 +5,7 @@ This plan turns the [open-core business model](nexcorecode-harness.md#12-open-co
 ## Ground rules
 
 - The free core is never gated. Only a paid Pack that declares an entitlement can be refused, and the refusal names the Pack, the entitlement and how to fix it.
-- New NexCoreCode code goes into new packages licensed under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`), as [LICENSING.md](../LICENSING.md) describes. That includes the Pack SDK, the Pack manifest schema and the Pack index format; the license lets third parties write and sell their own Packs that follow those formats.
+- New NexCoreCode code goes into new packages licensed under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`), as [LICENSING.md](../LICENSING.md) describes. That includes the Pack SDK, the Pack manifest schema and the Pack index format; the license lets third parties write and sell their own Packs that follow those formats.
 - Nothing in this repository spends money, opens accounts with payment providers or package registries, publishes packages, or states public prices. Those steps are listed under [Owner decisions and actions](#owner-decisions-and-actions) and happen only after the owner says yes.
 
 ## Milestones

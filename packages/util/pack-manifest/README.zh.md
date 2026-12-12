@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-定义 NexCore Pack 清单 `nexcore-pack.json` 格式 1 并对其进行校验的库。校验一次性按路径报告所有无效或未知字段，Pack 作者可以一次全部改正。`widenedPermissions` 告诉加载器某次升级是否要求超出用户已同意的权限。[开源核心里程碑](../../../plans/nexcorecode-open-core.md)中的 Pack 加载器是它的第一个使用方；目前已发布的产品中还没有任何代码调用它。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.0（`LicenseRef-NexCoreCode-1.0`）许可；见 [LICENSING.md](../../../LICENSING.md)。
+定义 NexCore Pack 清单 `nexcore-pack.json` 格式 1 并对其进行校验的库。校验一次性按路径报告所有无效或未知字段，Pack 作者可以一次全部改正。`widenedPermissions` 告诉加载器某次升级是否要求超出用户已同意的权限。[开源核心里程碑](../../../plans/nexcorecode-open-core.md)中的 Pack 加载器是它的第一个使用方；目前已发布的产品中还没有任何代码调用它。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.1（`LicenseRef-NexCoreCode-1.1`）许可；见 [LICENSING.md](../../../LICENSING.md)。
 
 ## 目录
 

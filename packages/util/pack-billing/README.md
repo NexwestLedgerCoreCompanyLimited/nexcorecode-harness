@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library between NexCoreCode and the merchant of record that sells paid NexCore Packs. A provider creates a checkout link for one entitlement and, once the buyer pays, delivers a signed license file; this package checks both before they reach the user. The link must be plain `https` on an allowed host and unexpired. The license must verify against a trusted issuer key, be active, name the buyer and grant the entitlement bought. It builds on [pack-entitlement](../pack-entitlement/README.md) and [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library between NexCoreCode and the merchant of record that sells paid NexCore Packs. A provider creates a checkout link for one entitlement and, once the buyer pays, delivers a signed license file; this package checks both before they reach the user. The link must be plain `https` on an allowed host and unexpired. The license must verify against a trusted issuer key, be active, name the buyer and grant the entitlement bought. It builds on [pack-entitlement](../pack-entitlement/README.md) and [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 
@@ -27,6 +27,16 @@ Library between NexCoreCode and the merchant of record that sells paid NexCore P
 It is a library, not a service or plugin: no `ctx` and no registrations. A provider implements `BillingProvider`; the caller goes through `startCheckout` and `collectLicense` instead of calling the provider directly:
 
 ```ts
+import { collectLicense, startCheckout, type BillingProvider } from '@nexcorecode/harness-pack-billing'
+import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
+import { DEFAULT_CLOCK_SKEW_MS, DEFAULT_GRACE_MS } from '@nexcorecode/harness-pack-gate'
+
+declare const provider: BillingProvider
+declare const licensee: string
+declare const allowedHosts: readonly string[]
+declare const trustedKeys: readonly TrustedKey[]
+declare function saveLicense(text: string): Promise<void>
+
 const link = await startCheckout(provider, { entitlement: 'pack-design', licensee }, { allowedHosts })
 // The buyer pays at link.url, then:
 const result = await collectLicense(provider, link.checkoutId, { entitlement: 'pack-design', licensee }, {
