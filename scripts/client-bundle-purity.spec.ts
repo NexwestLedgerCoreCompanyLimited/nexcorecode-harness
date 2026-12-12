@@ -146,6 +146,18 @@ const unusedRequire = Object.assign((specifier: string): never => {
   asset: (reference: string): string => reference,
 })
 
+/**
+ * Write the minified selector for a generated CSS-module class.
+ *
+ * CSS escapes a digit that starts an identifier, or follows its leading hyphen, as a hex escape.
+ *
+ * @param name - the generated class name.
+ * @returns the class selector as the minified stylesheet writes it.
+ */
+function classSelector(name: string): string {
+  return `.${name.replace(/^(-?)(\d)/, (_match, hyphen: string, digit: string) => `${hyphen}\\${digit.charCodeAt(0).toString(16)} `)}`
+}
+
 describe('statically linked client build modes', () => {
   it.each([
     { label: 'defaults to production', mode: undefined, expectedMode: 'production', frozen: false },
@@ -294,7 +306,7 @@ describe('static Client dependency delivery', () => {
       'src/Panel.module.css', 'src/global.css',
     ])
     expect(stylesheets!['src/Panel.module.css']!.text(require))
-      .toContain(`.${exports.classes.panel}{display:flex}`)
+      .toContain(`${classSelector(exports.classes.panel)}{display:flex}`)
     expect(stylesheets!['src/global.css']!.text(require))
       .toContain('.overlay{position:fixed}')
   })
@@ -315,7 +327,7 @@ describe('static Client dependency delivery', () => {
     expect(Object.keys(stylesheets ?? {})).toEqual(['src/Panel.module.css'])
     const exports = manifest.factory(unusedRequire) as { classes: { panel: string } }
     expect(stylesheets?.['src/Panel.module.css']?.text(unusedRequire))
-      .toContain(`.${exports.classes.panel}{display:flex}`)
+      .toContain(`${classSelector(exports.classes.panel)}{display:flex}`)
   })
 })
 
