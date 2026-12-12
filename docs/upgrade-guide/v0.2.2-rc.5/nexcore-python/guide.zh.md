@@ -18,10 +18,12 @@ Python 发行包和模块改为新名称：
 | 运行时发行包 `deepseek-harness-runtime-bin` | `nexcorecode-harness-runtime-bin` |
 | 运行时模块 `deepseek_harness_runtime` | `nexcorecode_harness_runtime` |
 | 运行时控制台命令 `dsh` | `nexcore`，并保留 `dsh` 作为别名 |
+| 运行时可执行文件 `deepseek-harness-sdk-runtime-<platform>-<arch>` | `nexcorecode-harness-sdk-runtime-<platform>-<arch>` |
+| 默认资源缓存 `~/.cache/deepseek-harness/resources` | `~/.cache/nexcorecode-harness/resources` |
 
 SDK 的类、函数和选项保持不变，因此只需修改导入语句。旧模块名不会保留为别名，所以仍导入 `deepseek_harness` 的代码会报 `ModuleNotFoundError`。
 
-本版本中，运行时的可执行文件 `deepseek-harness-sdk-runtime-<platform>-<arch>` 以及 `DSH_RUNTIME_MODE`、`DSH_RESOURCE_CACHE` 和 `DSH_OFFICE_SIDECAR` 变量保持原名。
+运行时会把 Office 旁路组件重新下载到新的缓存目录，因此升级后可以删除旧目录 `~/.cache/deepseek-harness`。设置 `DSH_RESOURCE_CACHE` 时仍以其值覆盖默认目录。本版本中 `DSH_RUNTIME_MODE`、`DSH_RESOURCE_CACHE` 和 `DSH_OFFICE_SIDECAR` 变量保持原名。
 
 ## 迁移
 

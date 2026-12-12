@@ -48,9 +48,9 @@ describe('ripgrep resolution', () => {
   it('uses a conventional executable name for the Windows ripgrep sidecar', async () => {
     Reflect.defineProperty(process, 'pkg', { configurable: true, value: {} })
     Reflect.defineProperty(process, 'platform', { configurable: true, enumerable: true, value: 'win32' })
-    process.execPath = 'C:\\runtime\\deepseek-harness-sdk-runtime-win-x64.exe'
+    process.execPath = 'C:\\runtime\\nexcorecode-harness-sdk-runtime-win-x64.exe'
     existsSync.mockReturnValue(true)
-    const sidecar = 'C:\\runtime\\deepseek-harness-sdk-runtime-win-x64-rg.exe'
+    const sidecar = 'C:\\runtime\\nexcorecode-harness-sdk-runtime-win-x64-rg.exe'
     const { resolveRgPath } = await import('@nexcorecode/harness-util-ripgrep')
 
     await expect(resolveRgPath()).resolves.toBe(sidecar)
