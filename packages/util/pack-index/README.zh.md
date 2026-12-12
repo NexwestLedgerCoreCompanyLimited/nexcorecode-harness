@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-读取 NexCore Pack 索引的库，Pack 浏览器和 `nexcore pack` 命令将从该索引列出 Pack。索引文件是一个签名信封：以 base64url 字节表示的索引 JSON、针对这些字节的 Ed25519 签名，以及生成该签名的索引密钥 id；签名通过调用方信任的密钥校验之前，不会读取其中任何内容。索引本身是 [plugin-market-index](../plugin-market-index/README.zh.md) 的格式 1 加上 Pack 字段，Pack 权限由 [pack-manifest](../pack-manifest/README.zh.md) 检查。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.0（`LicenseRef-NexCoreCode-1.0`）许可；见 [LICENSING.md](../../../LICENSING.md)。
+读取 NexCore Pack 索引的库，Pack 浏览器和 `nexcore pack` 命令将从该索引列出 Pack。索引文件是一个签名信封：以 base64url 字节表示的索引 JSON、针对这些字节的 Ed25519 签名，以及生成该签名的索引密钥 id；签名通过调用方信任的密钥校验之前，不会读取其中任何内容。索引本身是 [plugin-market-index](../plugin-market-index/README.zh.md) 的格式 1 加上 Pack 字段，Pack 权限由 [pack-manifest](../pack-manifest/README.zh.md) 检查。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.1（`LicenseRef-NexCoreCode-1.1`）许可；见 [LICENSING.md](../../../LICENSING.md)。
 
 ## 目录
 

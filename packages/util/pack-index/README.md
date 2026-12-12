@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library that reads the NexCore Pack index a Pack browser and the `nexcore pack` command will list Packs from. The index file is a signed envelope: the index JSON as base64url bytes, an Ed25519 signature over exactly those bytes, and the id of the index key that made it; nothing inside is read until the signature checks against a key the caller trusts. The index itself is format 1 of [plugin-market-index](../plugin-market-index/README.md) plus Pack fields, and Pack permissions are checked by [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library that reads the NexCore Pack index a Pack browser and the `nexcore pack` command will list Packs from. The index file is a signed envelope: the index JSON as base64url bytes, an Ed25519 signature over exactly those bytes, and the id of the index key that made it; nothing inside is read until the signature checks against a key the caller trusts. The index itself is format 1 of [plugin-market-index](../plugin-market-index/README.md) plus Pack fields, and Pack permissions are checked by [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 

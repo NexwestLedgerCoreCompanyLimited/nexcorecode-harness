@@ -70,6 +70,6 @@ NexCoreCode Harness 基于 DeepSeek Harness 构建。引用上游项目时请使
 
 ## 许可证
 
-NexCoreCode Harness 的代码采用多种许可证。来自 DeepSeek Harness 的文件继续采用 [MIT 许可证](LICENSE)，NexCoreCode 新增的代码采用 [NexCoreCode License 1.0](licenses/NexCoreCode-1.0.md)，允许在自己的工作中使用和修改，但不允许出售或推出竞争产品。[LICENSING.md](LICENSING.md) 说明每个文件适用哪种许可证，[商标政策](TRADEMARKS.md) 适用于 NexCoreCode 名称和标志。
+NexCoreCode Harness 的代码采用多种许可证。来自 DeepSeek Harness 的文件继续采用 [MIT 许可证](LICENSE)，NexCoreCode 新增的代码采用 [NexCoreCode License 1.1](licenses/NexCoreCode-1.1.md)，允许个人和非商业用途的使用和修改；在公司内或用于商业工作需要商业许可证，并且不允许出售或推出竞争产品。[LICENSING.md](LICENSING.md) 说明每个文件适用哪种许可证，[商标政策](TRADEMARKS.md) 适用于 NexCoreCode 名称和标志。
 
 第三方依赖及其许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

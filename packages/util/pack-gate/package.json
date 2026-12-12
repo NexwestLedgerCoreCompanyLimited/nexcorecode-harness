@@ -28,7 +28,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "license": "LicenseRef-NexCoreCode-1.0",
+  "license": "LicenseRef-NexCoreCode-1.1",
   "dependencies": {
     "@nexcorecode/harness-home-paths": "workspace:*",
     "@nexcorecode/harness-pack-entitlement": "workspace:*",

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.1
 /**
  * Rename the DeepSeek Harness npm scope to the NexCoreCode scope in tracked text files, and the
  * `dsh` command to `nexcore` where Markdown code shows it.

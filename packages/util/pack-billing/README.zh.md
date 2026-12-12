@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-位于 NexCoreCode 与销售付费 NexCore Pack 的记录商家之间的库。提供方为某一项权益创建结账链接，买家付款后交付已签名的许可证文件；本包在它们到达用户之前检查这两者。链接必须是允许主机上的普通 `https` 链接且未过期。许可证必须能用受信任的签发方密钥校验、处于有效状态、以买家为被许可方，并授予所购买的权益。它基于 [pack-entitlement](../pack-entitlement/README.zh.md) 和 [pack-manifest](../pack-manifest/README.zh.md)。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.0（`LicenseRef-NexCoreCode-1.0`）许可；见 [LICENSING.md](../../../LICENSING.md)。
+位于 NexCoreCode 与销售付费 NexCore Pack 的记录商家之间的库。提供方为某一项权益创建结账链接，买家付款后交付已签名的许可证文件；本包在它们到达用户之前检查这两者。链接必须是允许主机上的普通 `https` 链接且未过期。许可证必须能用受信任的签发方密钥校验、处于有效状态、以买家为被许可方，并授予所购买的权益。它基于 [pack-entitlement](../pack-entitlement/README.zh.md) 和 [pack-manifest](../pack-manifest/README.zh.md)。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.1（`LicenseRef-NexCoreCode-1.1`）许可；见 [LICENSING.md](../../../LICENSING.md)。
 
 ## 目录
 

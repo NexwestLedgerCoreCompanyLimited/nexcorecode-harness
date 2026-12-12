@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library without runtime dependencies that verifies signed license files for paid NexCore Packs offline and decides whether a Pack's entitlement is granted. It implements the entitlement rule of the [open-core plan](../../../plans/nexcorecode-harness.md#12-open-core-business-model): a signed license file verified offline, a grace period after expiry, a loud and actionable refusal, and no gate on the free core. The Pack loader planned in [the open-core milestones](../../../plans/nexcorecode-open-core.md) is its first consumer; nothing in the shipped product calls it yet. This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library without runtime dependencies that verifies signed license files for paid NexCore Packs offline and decides whether a Pack's entitlement is granted. It implements the entitlement rule of the [open-core plan](../../../plans/nexcorecode-harness.md#12-open-core-business-model): a signed license file verified offline, a grace period after expiry, a loud and actionable refusal, and no gate on the free core. The Pack loader planned in [the open-core milestones](../../../plans/nexcorecode-open-core.md) is its first consumer; nothing in the shipped product calls it yet. This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 

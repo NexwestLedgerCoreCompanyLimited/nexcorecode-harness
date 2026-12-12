@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Library between NexCoreCode and the merchant of record that sells paid NexCore Packs. A provider creates a checkout link for one entitlement and, once the buyer pays, delivers a signed license file; this package checks both before they reach the user. The link must be plain `https` on an allowed host and unexpired. The license must verify against a trusted issuer key, be active, name the buyer and grant the entitlement bought. It builds on [pack-entitlement](../pack-entitlement/README.md) and [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.0 (`LicenseRef-NexCoreCode-1.0`); see [LICENSING.md](../../../LICENSING.md).
+Library between NexCoreCode and the merchant of record that sells paid NexCore Packs. A provider creates a checkout link for one entitlement and, once the buyer pays, delivers a signed license file; this package checks both before they reach the user. The link must be plain `https` on an allowed host and unexpired. The license must verify against a trusted issuer key, be active, name the buyer and grant the entitlement bought. It builds on [pack-entitlement](../pack-entitlement/README.md) and [pack-manifest](../pack-manifest/README.md). This package is NexCoreCode code under the NexCoreCode License 1.1 (`LicenseRef-NexCoreCode-1.1`); see [LICENSING.md](../../../LICENSING.md).
 
 ## Table of Contents
 

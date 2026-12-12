@@ -1,6 +1,6 @@
 /**
  * Enforce the license declaration for repository-owned NexCoreCode npm packages: MIT,
- * or `LicenseRef-NexCoreCode-1.0` for NexCoreCode packages, as LICENSING.md defines.
+ * or `LicenseRef-NexCoreCode-1.1` for NexCoreCode packages, as LICENSING.md defines.
  * @module scripts/verify-dsh-package-licenses
  */
 
@@ -10,7 +10,7 @@ import { resolve, sep } from 'node:path'
 const ROOT = resolve(import.meta.dirname, '..')
 const DSH_PACKAGE_NAME = /^@nexcorecode\/harness(?:-|$)/
 /** Licenses a package may declare: MIT for DeepSeek Harness code, the NexCoreCode License for NexCoreCode code (LICENSING.md). */
-const ALLOWED_LICENSES = new Set(['MIT', 'LicenseRef-NexCoreCode-1.0'])
+const ALLOWED_LICENSES = new Set(['MIT', 'LicenseRef-NexCoreCode-1.1'])
 
 /** Result of checking every NexCoreCode package reachable through the root workspace list. */
 export interface DshPackageLicenseReport {
@@ -70,7 +70,7 @@ export function inspectDshPackageLicenses(root: string): DshPackageLicenseReport
     if (typeof manifest.license !== 'string' || !ALLOWED_LICENSES.has(manifest.license)) {
       const normalizedFile = file.split(sep).join('/')
       failures.push(
-        `${normalizedFile}: ${name} must declare "license": "MIT" or "LicenseRef-NexCoreCode-1.0"; found ${printable(manifest.license)}.`,
+        `${normalizedFile}: ${name} must declare "license": "MIT" or "LicenseRef-NexCoreCode-1.1"; found ${printable(manifest.license)}.`,
       )
     }
   }
@@ -81,12 +81,12 @@ export function inspectDshPackageLicenses(root: string): DshPackageLicenseReport
 if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
   const report = inspectDshPackageLicenses(ROOT)
   if (report.failures.length > 0) {
-    process.stderr.write('verify-dsh-package-licenses: DSH package declarations outside MIT and LicenseRef-NexCoreCode-1.0 found:\n')
+    process.stderr.write('verify-dsh-package-licenses: DSH package declarations outside MIT and LicenseRef-NexCoreCode-1.1 found:\n')
     for (const failure of report.failures) process.stderr.write(`  ${failure}\n`)
     process.exitCode = 1
   } else {
     process.stdout.write(
-      `verify-dsh-package-licenses: ${String(report.packageCount)} DSH package(s) checked; all declare MIT or LicenseRef-NexCoreCode-1.0.\n`,
+      `verify-dsh-package-licenses: ${String(report.packageCount)} DSH package(s) checked; all declare MIT or LicenseRef-NexCoreCode-1.1.\n`,
     )
   }
 }

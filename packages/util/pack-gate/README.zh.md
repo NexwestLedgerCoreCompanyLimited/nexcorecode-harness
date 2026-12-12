@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-决定某个 NexCore Pack 能否挂载的库。免费 Pack 不读取任何内容即可通过，因此免费核心永远不需要账号。付费 Pack 只有在 NexCoreCode 主目录中有一个许可证文件由受信任的签发方密钥签名、并授予其清单声明的权益时才能通过；否则拒绝信息会说明每个许可证文件的问题以及应放在哪里。它基于 [pack-entitlement](../pack-entitlement/README.zh.md) 和 [pack-manifest](../pack-manifest/README.zh.md)。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.0（`LicenseRef-NexCoreCode-1.0`）许可；见 [LICENSING.md](../../../LICENSING.md)。
+决定某个 NexCore Pack 能否挂载的库。免费 Pack 不读取任何内容即可通过，因此免费核心永远不需要账号。付费 Pack 只有在 NexCoreCode 主目录中有一个许可证文件由受信任的签发方密钥签名、并授予其清单声明的权益时才能通过；否则拒绝信息会说明每个许可证文件的问题以及应放在哪里。它基于 [pack-entitlement](../pack-entitlement/README.zh.md) 和 [pack-manifest](../pack-manifest/README.zh.md)。本包属于 NexCoreCode 代码，采用 NexCoreCode License 1.1（`LicenseRef-NexCoreCode-1.1`）许可；见 [LICENSING.md](../../../LICENSING.md)。
 
 ## 目录
 
