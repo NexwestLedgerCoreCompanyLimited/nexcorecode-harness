@@ -52,11 +52,11 @@ export function createFakeBillingProvider(options: FakeBillingOptions): FakeBill
   const now = options.now ?? (() => new Date())
   const host = options.host ?? 'checkout.invalid'
   const requests: CheckoutRequest[] = []
-  const checkouts = new Map<string, { request: CheckoutRequest; state: 'open' | 'paid' | 'failed'; reason?: string; license?: string }>()
+  const checkouts = new Map<string, { request: CheckoutRequest; state: 'open' | 'paid' | 'failed'; reason: string; license?: string }>()
   function delivery(checkoutId: string): LicenseDelivery {
     const checkout = checkouts.get(checkoutId)
     if (checkout === undefined) return { status: 'failed', reason: `no checkout ${checkoutId}` }
-    if (checkout.state === 'failed') return { status: 'failed', reason: checkout.reason ?? 'failed' }
+    if (checkout.state === 'failed') return { status: 'failed', reason: checkout.reason }
     if (checkout.state === 'open') return { status: 'pending' }
     checkout.license ??= signLicense(options, checkoutId, checkout.request, now())
     return { status: 'delivered', licenseText: checkout.license }
@@ -67,7 +67,7 @@ export function createFakeBillingProvider(options: FakeBillingOptions): FakeBill
     createCheckout(request): Promise<CheckoutLink> {
       requests.push(request)
       const checkoutId = `chk_${String(checkouts.size + 1)}`
-      checkouts.set(checkoutId, { request, state: 'open' })
+      checkouts.set(checkoutId, { request, state: 'open', reason: '' })
       return Promise.resolve({ checkoutId, url: `https://${host}/pay/${checkoutId}`, expiresAt: new Date(now().getTime() + DAY_MS) })
     },
     fetchLicense(checkoutId): Promise<LicenseDelivery> {

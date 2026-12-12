@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: LicenseRef-NexCoreCode-1.0
+// Copyright (c) 2026 Nexwest Ledger Core Company Limited
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import {
@@ -109,7 +111,10 @@ describe('verifyLicenseFile', () => {
   })
 
   it.each([
+    ['a missing license id', payload({ licenseId: '' })],
     ['a missing licensee', payload({ licensee: undefined })],
+    ['a numeric timestamp', payload({ issuedAt: 1_764_547_200_000 })],
+    ['an impossible calendar date', payload({ expiresAt: '2027-13-45T00:00:00Z' })],
     ['an empty entitlement list', payload({ entitlements: [] })],
     ['a repeated entitlement', payload({ entitlements: ['pack-design', 'pack-design'] })],
     ['a non-string entitlement', payload({ entitlements: ['pack-design', 3] })],
@@ -138,7 +143,7 @@ describe('decideEntitlement', () => {
     const graceLicense = verdictAt('2027-01-02T00:00:00Z', payload({ licenseId: 'lic_old' }))
     const activeLicense = verdictAt('2027-01-02T00:00:00Z', payload({ licenseId: 'lic_new', expiresAt: '2028-01-01T00:00:00Z' }))
     expect(decideEntitlement([graceLicense, activeLicense], request)).toEqual({ granted: true, licenseId: 'lic_new', inGrace: false })
-    expect(decideEntitlement([graceLicense], request)).toEqual({ granted: true, licenseId: 'lic_old', inGrace: true })
+    expect(decideEntitlement([graceLicense], request)).toEqual({ granted: true, licenseId: 'lic_old', inGrace: true, graceEndsAt: new Date('2027-01-08T00:00:00Z') })
   })
 
   it('refuses with a message that names the Pack, the entitlement, each finding and the remedy', () => {
@@ -149,12 +154,14 @@ describe('decideEntitlement', () => {
     const verdicts: LicenseVerdict[] = [
       verdictAt('2027-02-01T00:00:00Z'),
       verdictAt('2026-12-15T00:00:00Z', payload({ licenseId: 'lic_slides', entitlements: ['pack-slides'] })),
+      verdictAt('2027-02-01T00:00:00Z', payload({ licenseId: 'lic_video', entitlements: ['pack-video'] })),
       { status: 'rejected', reason: 'bad-signature', detail: 'the signature does not match key "nexcore-2026"' },
     ]
     expect(decideEntitlement(verdicts, request)).toEqual({
       granted: false,
       message: '@nexcorecode/pack-design needs the "pack-design" entitlement, but license lic_001 expired on 2027-01-01T00:00:00.000Z; '
         + 'license lic_slides does not include it; '
+        + 'license lic_video does not include it; '
         + 'a license file was rejected (bad-signature: the signature does not match key "nexcore-2026"). Install a license that includes it.',
     })
   })

@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
 import type { PackManifest } from '@nexcorecode/harness-pack-manifest'
 import {
@@ -15,6 +15,19 @@ import {
   packLicenseDirectoryDisplay,
   readInstalledLicenses,
 } from '../src/index.ts'
+
+const readFailure = vi.hoisted((): { file?: string; error?: unknown } => ({}))
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs/promises')>()
+  return {
+    ...actual,
+    readFile: async (path: string, encoding: BufferEncoding) => {
+      if (readFailure.file !== undefined && path.endsWith(readFailure.file)) throw readFailure.error
+      return actual.readFile(path, encoding)
+    },
+  }
+})
 
 function issuer(keyId: string): { key: TrustedKey; privateKey: KeyObject } {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
@@ -173,13 +186,28 @@ describe('readInstalledLicenses', () => {
     expect(installed.at(-1)?.verdict).toMatchObject({ status: 'rejected', reason: 'too-large' })
   })
 
-  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('rejects a file it cannot read and keeps going', async () => {
+  it.each([
+    ['an error code', Object.assign(new Error('denied'), { code: 'EACCES' }), 'EACCES'],
+    ['an error without a code', new Error('denied'), 'error'],
+    ['a non-string code', Object.assign(new Error('denied'), { code: 13 }), 'error'],
+    ['a non-error rejection', 'denied', 'error'],
+  ])('rejects a file it cannot read with %s and keeps going', async (_label, error, code) => {
     await install('locked.json', licenseText())
     await install('open.json', licenseText({ licenseId: 'lic_open' }))
-    await chmod(join(packLicenseDirectory(home), 'locked.json'), 0o000)
-    const installed = await readInstalledLicenses(at('2026-12-15T00:00:00Z'))
-    expect(installed[0]?.verdict).toMatchObject({ status: 'rejected', reason: 'malformed' })
-    expect(installed[1]?.verdict.status).toBe('active')
+    Object.assign(readFailure, { file: 'locked.json', error })
+    try {
+      const installed = await readInstalledLicenses(at('2026-12-15T00:00:00Z'))
+      expect(installed[0]?.verdict).toMatchObject({ status: 'rejected', reason: 'malformed', detail: `the file could not be read (${code})` })
+      expect(installed[1]?.verdict.status).toBe('active')
+    } finally {
+      delete readFailure.file
+    }
+  })
+
+  it('verifies against the current time when no clock is given', async () => {
+    await install('far.json', licenseText({ expiresAt: '2999-01-01T00:00:00Z' }))
+    const [entry] = await readInstalledLicenses({ trustedKeys: [main.key], home })
+    expect(entry?.verdict.status).toBe('active')
   })
 
   it('throws when the license path is not a directory', async () => {

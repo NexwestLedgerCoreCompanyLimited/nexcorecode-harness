@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness.git",
+    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
     "directory": "packages/util/pack-cli"
   },
   "type": "module",

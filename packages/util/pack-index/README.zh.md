@@ -27,6 +27,13 @@ kind: "package-library"
 它是库，不是服务或插件：没有 `ctx`，也没有注册。调用方获取索引文件，连同它信任的索引密钥一起传入文本，只从被接受的结果中列出 Pack：
 
 ```ts
+import { isPaidListing, readSignedPackIndex, type PackIndexPlugin, type TrustedIndexKey } from '@nexcorecode/harness-pack-index'
+
+declare const text: string
+declare const indexUrl: string
+declare const trustedKeys: readonly TrustedIndexKey[]
+declare function show(plugin: PackIndexPlugin, paid: boolean): void
+
 const result = readSignedPackIndex(text, { trustedKeys, indexUrl })
 if (!result.ok) throw new Error(`${result.reason}: ${result.message}`)
 for (const plugin of result.index.plugins) show(plugin, isPaidListing(plugin))

@@ -1,6 +1,6 @@
 /** Share-host assembly: configuration guards, catalog titles, agent listeners, and owner state projection. */
 
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@nexcorecode/cordis'
@@ -166,6 +166,7 @@ describe('configuration guards', () => {
   it('derives its default owner state file from DSH_HOME', async () => {
     const root = mkdtempSync(join(tmpdir(), 'liveshare-dsh-home-'))
     roots.push(root)
+    vi.stubEnv('NEXCORE_HOME', '')
     vi.stubEnv('DSH_HOME', root)
     vi.stubEnv('LIVESHARE_OWNER_STATE_FILE', '')
     vi.stubEnv('LIVESHARE_OWNER_CREDENTIAL_FILE', '')
@@ -178,11 +179,29 @@ describe('configuration guards', () => {
     const root = mkdtempSync(join(tmpdir(), 'liveshare-home-'))
     roots.push(root)
     vi.stubEnv('HOME', root)
+    vi.stubEnv('NEXCORE_HOME', '')
     vi.stubEnv('DSH_HOME', '')
     vi.stubEnv('LIVESHARE_OWNER_STATE_FILE', '')
     vi.stubEnv('LIVESHARE_OWNER_CREDENTIAL_FILE', '')
     const mounted = await mount({ useDshHome: true })
     expect(mounted.routes.size).toBeGreaterThan(0)
+    await mounted.ctx.fiber.dispose()
+  })
+
+  it('keeps a legacy ~/.dsh home while no ~/.nexcore home exists', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'liveshare-legacy-home-'))
+    roots.push(root)
+    mkdirSync(join(root, '.dsh'))
+    // os.homedir() reads HOME on POSIX and USERPROFILE on Windows.
+    vi.stubEnv('HOME', root)
+    vi.stubEnv('USERPROFILE', root)
+    vi.stubEnv('NEXCORE_HOME', '')
+    vi.stubEnv('DSH_HOME', '')
+    vi.stubEnv('LIVESHARE_OWNER_STATE_FILE', '')
+    vi.stubEnv('LIVESHARE_OWNER_CREDENTIAL_FILE', '')
+    const mounted = await mount({ useDshHome: true })
+    expect(existsSync(join(root, '.dsh', 'liveshare'))).toBe(true)
+    expect(existsSync(join(root, '.nexcore'))).toBe(false)
     await mounted.ctx.fiber.dispose()
   })
 

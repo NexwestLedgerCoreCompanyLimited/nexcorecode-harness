@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Nexwest Ledger Core Company Limited
 
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
-import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -135,6 +135,34 @@ describe('pack list', () => {
     expect(out).toContain('needs "pack-design", licensed\n')
   })
 
+  it('reports an index with no Packs, and reads no licenses for free Packs', async () => {
+    await writeFile(join(work, 'plain.json'), envelope(2, { ...INDEX, plugins: [INDEX.plugins[2]] }, indexKey))
+    expect(await run(['list', '--index', 'plain.json'])).toBe(0)
+    expect(out).toBe('No Packs in this index.\n')
+    out = ''
+    await writeFile(join(work, 'free.json'), envelope(2, { ...INDEX, plugins: [INDEX.plugins[1]] }, indexKey))
+    expect(await run(['list', '--index', join(work, 'free.json')], { cwd: undefined })).toBe(0)
+    expect(out).toBe('@jane/pack-notes@0.1.0  by Jane (jane)  free\n')
+  })
+
+  it('labels a paid Pack without a listed price as paid', async () => {
+    const unpriced = { ...INDEX, plugins: [{ ...INDEX.plugins[0], pack: { publisher: { id: 'nexwest', name: 'Nexwest', verified: true }, entitlement: 'pack-design' } }] }
+    await writeFile(join(work, 'unpriced.json'), envelope(2, unpriced, indexKey))
+    expect(await run(['list', '--index', 'unpriced.json'])).toBe(0)
+    expect(out).toContain('  paid, needs "pack-design", not licensed\n')
+  })
+
+  it('refuses an index too large to read and one signed by another key', async () => {
+    await writeFile(join(work, 'huge.json'), Buffer.alloc(3 * 8 * 1024 * 1024 + 1, 0x20))
+    expect(await run(['list', '--index', 'huge.json'])).toBe(1)
+    expect(err).toBe('nexcore pack: the index file huge.json is too large\n')
+    err = ''
+    await writeFile(join(work, 'other.json'), envelope(2, INDEX, issuerKey))
+    expect(await run(['list', '--index', 'other.json'])).toBe(1)
+    expect(err).toContain('(unknown-key)')
+    expect(err).not.toContain('This build trusts no index key yet.')
+  })
+
   it('refuses an index signed by a key this build does not trust, and says so', async () => {
     expect(await run(['list', '--index', 'index.json'], { trustedIndexKeys: [] })).toBe(1)
     expect(err).toContain('(unknown-key)')
@@ -190,6 +218,16 @@ describe('pack remove', () => {
     expect(await run(['remove', '@jane/pack-notes', '--profile', 'tui'])).toBe(0)
     expect(installer.remove).toHaveBeenCalledWith('@jane/pack-notes', 'tui')
   })
+  it('needs an installer to remove', async () => {
+    expect(await run(['remove', '@jane/pack-notes', '--profile', 'tui'], { installer: undefined })).toBe(1)
+    expect(err).toBe('nexcore pack: removing is not available here\n')
+  })
+
+  it('reports a failure that is not an Error', async () => {
+    const failing = { install: vi.fn(), remove: vi.fn(async () => { throw 'profile is locked' }) }
+    expect(await run(['remove', '@jane/pack-notes', '--profile', 'tui'], { installer: failing })).toBe(1)
+    expect(err).toBe('nexcore pack: profile is locked\n')
+  })
 })
 
 describe('pack license', () => {
@@ -217,6 +255,33 @@ describe('pack license', () => {
     expect(await run(['license', 'import', 'notes.json'])).toBe(1)
     expect(err).toContain('is not a license file')
     await expect(readdir(packLicenseDirectory(home))).rejects.toThrow()
+  })
+
+  it('reads a license from an absolute path with the real clock and environment', async () => {
+    await writeFile(join(work, 'lic.json'), license(['pack-design'], '2999-01-01T00:00:00Z'))
+    expect(await run(['license', 'import', join(work, 'lic.json')], { cwd: undefined, now: undefined, env: undefined })).toBe(0)
+    expect(out).toContain('active, lic_001')
+    expect(await run(['license', 'status'], { env: undefined })).toBe(0)
+  })
+
+  it('refuses a file too large to be a license', async () => {
+    await writeFile(join(work, 'big.json'), Buffer.alloc(64 * 1024 * 3 + 1, 0x20))
+    expect(await run(['license', 'import', 'big.json'])).toBe(1)
+    expect(err).toBe('nexcore pack: big.json is too large to be a license file\n')
+  })
+
+  it('fails when the license directory cannot be listed', async () => {
+    await writeFile(join(work, 'lic.json'), license(['pack-design']))
+    await mkdir(join(packLicenseDirectory(home), '..'), { recursive: true })
+    await writeFile(packLicenseDirectory(home), 'not a directory')
+    expect(await run(['license', 'import', 'lic.json'])).toBe(1)
+    expect(err).toContain('ENOTDIR')
+  })
+
+  it('shows a license whose grace has ended as expired', async () => {
+    await writeFile(join(work, 'old.json'), license(['pack-old'], '2026-12-02T00:00:00Z'))
+    expect(await run(['license', 'import', 'old.json'])).toBe(0)
+    expect(out).toContain('expired, lic_001, grace ended 2026-12-09T00:00:00.000Z')
   })
 
   it('lists installed licenses with their verdicts', async () => {

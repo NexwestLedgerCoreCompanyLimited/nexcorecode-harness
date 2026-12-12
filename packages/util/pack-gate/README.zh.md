@@ -27,6 +27,14 @@ kind: "package-library"
 它是库，不是服务或插件：没有 `ctx`，也没有注册。Pack 加载器在检查 Pack 的签名和版本范围之后、挂载任何组件之前，用已校验的清单调用 `gatePack`，决定不是 `allowed` 时就停止：
 
 ```ts
+import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
+import { gatePack } from '@nexcorecode/harness-pack-gate'
+import type { PackManifest } from '@nexcorecode/harness-pack-manifest'
+
+declare const manifest: PackManifest
+declare const trustedKeys: readonly TrustedKey[]
+declare const logger: { warn(message: string): void }
+
 const decision = await gatePack(manifest, { trustedKeys })
 if (!decision.allowed) throw new Error(decision.message)
 if (decision.paid && decision.warning) logger.warn(decision.warning)

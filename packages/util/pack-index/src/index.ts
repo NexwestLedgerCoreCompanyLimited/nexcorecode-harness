@@ -184,9 +184,11 @@ export function readSignedPackIndex(
   try {
     return { ok: true, index: { ...parsePackIndex(document, options.indexUrl), keyId } }
   } catch (error) {
+    /* v8 ignore else -- parsePackIndex throws only index errors; anything else is a defect to surface. */
     if (error instanceof PackIndexError || error instanceof MarketIndexError) {
       return reject('invalid-index', error.message)
     }
+    /* v8 ignore next -- see the else above. */
     throw error
   }
 }
@@ -219,6 +221,7 @@ export function parsePackIndex(value: unknown, indexUrl: string): Omit<PackIndex
     const details = versionDetails(raw.versions, `${path}.versions`)
     const versions = plugin.versions.map((version) => {
       const found = details.get(version.version)
+      /* v8 ignore next -- the market index keeps each version string, and versionDetails keyed every one. */
       if (!found) fail(`${path}.versions`, `has no pack object for ${version.version}`)
       return { ...version, pack: found }
     })
@@ -276,6 +279,7 @@ function versionPack(value: unknown, path: string): PackVersionDetails {
   const permissions = validatePackPermissions(pack.permissions, `${path}.permissions`)
   if (!permissions.ok) {
     const [first] = permissions.issues
+    /* v8 ignore next -- a failed permissions result always carries at least one issue. */
     fail(first?.path ?? `${path}.permissions`, first?.message ?? 'is invalid')
   }
   const result: PackVersionDetails = { permissions: permissions.permissions, evals: evals(pack.evals, `${path}.evals`) }

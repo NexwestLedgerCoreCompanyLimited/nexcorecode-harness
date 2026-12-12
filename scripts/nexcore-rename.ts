@@ -146,6 +146,31 @@ const CODE_SPAN = /(`+)(?!`)(.+?)(?<!`)\1(?!`)/gu
 /** An opening or closing code fence. */
 const FENCE = /^ {0,3}(`{3,}|~{3,})/u
 
+/** Where a Markdown line sits relative to fenced code blocks. */
+type FencePosition = 'fence' | 'inside' | 'outside'
+
+/**
+ * Track fenced code blocks across the lines of one Markdown text.
+ * @returns A function that classifies each next line: `fence` for an opening or closing marker line,
+ * `inside` for a line within a block, and `outside` for prose.
+ */
+function trackFences(): (line: string) => FencePosition {
+  let fence: string | undefined
+  return (line) => {
+    const marker = FENCE.exec(line)?.[1]
+    if (fence === undefined) {
+      if (marker === undefined) return 'outside'
+      fence = marker
+      return 'fence'
+    }
+    if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) {
+      fence = undefined
+      return 'fence'
+    }
+    return 'inside'
+  }
+}
+
 /**
  * Paths that keep the output prefixes in addition to {@link SKIPPED_PATHS}: vendored copies, and the
  * Python and Desktop sources and documents, whose `dsh` commands and `dsh desktop:` prefixes later
@@ -404,18 +429,11 @@ function keepCommentColumn(line: string, replacements: number): string {
  */
 export function renameCommandInMarkdown(text: string): RenameResult {
   let replacements = 0
-  let fence: string | undefined
+  const position = trackFences()
   const lines = text.split('\n').map((line) => {
-    const marker = FENCE.exec(line)?.[1]
-    if (fence === undefined && marker !== undefined) {
-      fence = marker
-      return line
-    }
-    if (fence !== undefined) {
-      if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) {
-        fence = undefined
-        return line
-      }
+    const where = position(line)
+    if (where === 'fence') return line
+    if (where === 'inside') {
       const renamed = renameInvocations(line)
       replacements += renamed.replacements
       return renamed.replacements === 0 ? line : keepCommentColumn(renamed.text, renamed.replacements)
@@ -507,22 +525,14 @@ function renameProductInProse(prose: string): RenameResult {
 
 function renameProductInMarkdown(text: string): RenameResult {
   let replacements = 0
-  let fence: string | undefined
   const rename = (prose: string): string => {
     const renamed = renameProductInProse(prose)
     replacements += renamed.replacements
     return renamed.text
   }
+  const position = trackFences()
   const lines = text.split('\n').map((line) => {
-    const marker = FENCE.exec(line)?.[1]
-    if (fence === undefined && marker !== undefined) {
-      fence = marker
-      return line
-    }
-    if (fence !== undefined) {
-      if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = undefined
-      return line
-    }
+    if (position(line) !== 'outside') return line
     let renamed = ''
     let start = 0
     for (const literal of line.matchAll(MARKDOWN_LITERAL)) {

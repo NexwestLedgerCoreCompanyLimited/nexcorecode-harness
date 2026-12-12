@@ -233,7 +233,7 @@ function isHostPattern(value: string): boolean {
   const host = value.startsWith('*.') ? value.slice(2) : value
   if (host.length > 253) return false
   const labels = host.split('.')
-  return labels.length >= 2 && labels.every(label => HOST_LABEL.test(label)) && !/^\d+$/u.test(labels.at(-1) ?? '')
+  return labels.length >= 2 && labels.every(label => HOST_LABEL.test(label)) && !/^\d+$/u.test(host.slice(host.lastIndexOf('.') + 1))
 }
 
 function validateLicense(collector: Collector, value: unknown): PackLicense | undefined {

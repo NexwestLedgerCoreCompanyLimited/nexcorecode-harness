@@ -20,6 +20,12 @@ flowchart TD
     pkg_native_command["native-command"]
     pkg_official_bundles["official-bundles"]
     pkg_output_retention["output-retention"]
+    pkg_pack_billing["pack-billing"]
+    pkg_pack_cli["pack-cli"]
+    pkg_pack_entitlement["pack-entitlement"]
+    pkg_pack_gate["pack-gate"]
+    pkg_pack_index["pack-index"]
+    pkg_pack_manifest["pack-manifest"]
     pkg_package_manifest["package-manifest"]
     pkg_plugin_detail["plugin-detail"]
     pkg_plugin_market_index["plugin-market-index"]
@@ -1622,6 +1628,12 @@ flowchart TD
 | [`native-command`](../packages/util/native-command) | `util` | — |
 | [`official-bundles`](../packages/util/official-bundles) | `util` | — |
 | [`output-retention`](../packages/util/output-retention) | `util` | — |
+| [`pack-billing`](../packages/util/pack-billing) | `util` | — |
+| [`pack-cli`](../packages/util/pack-cli) | `util` | — |
+| [`pack-entitlement`](../packages/util/pack-entitlement) | `util` | — |
+| [`pack-gate`](../packages/util/pack-gate) | `util` | — |
+| [`pack-index`](../packages/util/pack-index) | `util` | — |
+| [`pack-manifest`](../packages/util/pack-manifest) | `util` | — |
 | [`package-manifest`](../packages/util/package-manifest) | `util` | — |
 | [`plugin-detail`](../packages/util/plugin-detail) | `util` | — |
 | [`plugin-market-index`](../packages/util/plugin-market-index) | `util` | — |

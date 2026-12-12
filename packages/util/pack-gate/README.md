@@ -27,6 +27,14 @@ Library that decides whether a NexCore Pack may be mounted. A free Pack passes w
 It is a library, not a service or plugin: no `ctx` and no registrations. A Pack loader calls `gatePack` with a validated manifest after it checks the Pack's signature and version range and before it mounts any component, and stops when the decision is not `allowed`:
 
 ```ts
+import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
+import { gatePack } from '@nexcorecode/harness-pack-gate'
+import type { PackManifest } from '@nexcorecode/harness-pack-manifest'
+
+declare const manifest: PackManifest
+declare const trustedKeys: readonly TrustedKey[]
+declare const logger: { warn(message: string): void }
+
 const decision = await gatePack(manifest, { trustedKeys })
 if (!decision.allowed) throw new Error(decision.message)
 if (decision.paid && decision.warning) logger.warn(decision.warning)

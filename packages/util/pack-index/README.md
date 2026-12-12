@@ -27,6 +27,13 @@ Library that reads the NexCore Pack index a Pack browser and the `nexcore pack` 
 It is a library, not a service or plugin: no `ctx` and no registrations. A caller fetches the index file, passes its text with the index keys it trusts, and lists Packs only from an accepted result:
 
 ```ts
+import { isPaidListing, readSignedPackIndex, type PackIndexPlugin, type TrustedIndexKey } from '@nexcorecode/harness-pack-index'
+
+declare const text: string
+declare const indexUrl: string
+declare const trustedKeys: readonly TrustedIndexKey[]
+declare function show(plugin: PackIndexPlugin, paid: boolean): void
+
 const result = readSignedPackIndex(text, { trustedKeys, indexUrl })
 if (!result.ok) throw new Error(`${result.reason}: ${result.message}`)
 for (const plugin of result.index.plugins) show(plugin, isPaidListing(plugin))

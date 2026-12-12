@@ -27,6 +27,16 @@ Library between NexCoreCode and the merchant of record that sells paid NexCore P
 It is a library, not a service or plugin: no `ctx` and no registrations. A provider implements `BillingProvider`; the caller goes through `startCheckout` and `collectLicense` instead of calling the provider directly:
 
 ```ts
+import { collectLicense, startCheckout, type BillingProvider } from '@nexcorecode/harness-pack-billing'
+import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
+import { DEFAULT_CLOCK_SKEW_MS, DEFAULT_GRACE_MS } from '@nexcorecode/harness-pack-gate'
+
+declare const provider: BillingProvider
+declare const licensee: string
+declare const allowedHosts: readonly string[]
+declare const trustedKeys: readonly TrustedKey[]
+declare function saveLicense(text: string): Promise<void>
+
 const link = await startCheckout(provider, { entitlement: 'pack-design', licensee }, { allowedHosts })
 // The buyer pays at link.url, then:
 const result = await collectLicense(provider, link.checkoutId, { entitlement: 'pack-design', licensee }, {

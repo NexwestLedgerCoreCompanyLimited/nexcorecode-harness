@@ -2833,7 +2833,7 @@ export interface Config {
   outputRetentionMs: number
   /** Maximum bytes across retained converted and recalculated files; the oldest leave first. */
   maxOutputStoreBytes: number
-  /** Conversion deadline in milliseconds; excludes the DSH queue. */
+  /** Conversion deadline in milliseconds; excludes the NexCoreCode queue. */
   timeoutMs: number
   /** Maximum authorized source bytes. */
   maxInputBytes: number
@@ -3659,7 +3659,7 @@ export interface Config extends SessionTitleLlmConfig {
 ```ts config-catalog
 /** Plugin config (all optional — the built-in facts resolve without defaults). */
 export interface Config {
-  /** DeepSeek Harness home directory exposed as `DSH_HOME`; defaults to `$DSH_HOME` or `~/.dsh`. */
+  /** Harness home directory exposed as `DSH_HOME`; defaults to `$NEXCORE_HOME`, `$DSH_HOME`, then `~/.nexcore` (or a legacy `~/.dsh`). */
   dshHome?: string
 }
 ```
@@ -3698,7 +3698,7 @@ export interface Config {
   includeDefaultRoots?: boolean
   /** DeepSeek Harness config root. Defaults to `$DSH_HOME` or `~/.dsh`. */
   dshHome?: string
-  /** Shared agent config root. Defaults to `$DSH_AGENTS_HOME` or `~/.agents`. */
+  /** Shared agent config root. Defaults to `$NEXCORE_AGENTS_HOME`, `$DSH_AGENTS_HOME`, or `~/.agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
   customSkillDirs?: string[]
@@ -5596,6 +5596,12 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@nexcorecode/harness-native-command` | — | [`packages/util/native-command/src/index.ts`](../packages/util/native-command/src/index.ts) |
 | `@nexcorecode/harness-official-bundles` | — | [`packages/util/official-bundles/src/index.ts`](../packages/util/official-bundles/src/index.ts) |
 | `@nexcorecode/harness-output-retention` | — | [`packages/util/output-retention/src/index.ts`](../packages/util/output-retention/src/index.ts) |
+| `@nexcorecode/harness-pack-billing` | — | [`packages/util/pack-billing/src/index.ts`](../packages/util/pack-billing/src/index.ts) |
+| `@nexcorecode/harness-pack-cli` | — | [`packages/util/pack-cli/src/index.ts`](../packages/util/pack-cli/src/index.ts) |
+| `@nexcorecode/harness-pack-entitlement` | — | [`packages/util/pack-entitlement/src/index.ts`](../packages/util/pack-entitlement/src/index.ts) |
+| `@nexcorecode/harness-pack-gate` | — | [`packages/util/pack-gate/src/index.ts`](../packages/util/pack-gate/src/index.ts) |
+| `@nexcorecode/harness-pack-index` | — | [`packages/util/pack-index/src/index.ts`](../packages/util/pack-index/src/index.ts) |
+| `@nexcorecode/harness-pack-manifest` | — | [`packages/util/pack-manifest/src/index.ts`](../packages/util/pack-manifest/src/index.ts) |
 | `@nexcorecode/harness-package-manifest` | — | [`packages/util/package-manifest/src/index.ts`](../packages/util/package-manifest/src/index.ts) |
 | `@nexcorecode/harness-personalized-recommendations` | — | [`packages/experimental/personalized-recommendations/src/index.ts`](../packages/experimental/personalized-recommendations/src/index.ts) |
 | `@nexcorecode/harness-plugin-detail` | — | [`packages/util/plugin-detail/src/index.ts`](../packages/util/plugin-detail/src/index.ts) |

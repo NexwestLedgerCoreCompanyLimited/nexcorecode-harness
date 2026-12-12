@@ -27,6 +27,16 @@ kind: "package-library"
 它是库，不是服务或插件：没有 `ctx`，也没有注册。提供方实现 `BillingProvider`；调用方通过 `startCheckout` 和 `collectLicense` 使用它，而不是直接调用提供方：
 
 ```ts
+import { collectLicense, startCheckout, type BillingProvider } from '@nexcorecode/harness-pack-billing'
+import type { TrustedKey } from '@nexcorecode/harness-pack-entitlement'
+import { DEFAULT_CLOCK_SKEW_MS, DEFAULT_GRACE_MS } from '@nexcorecode/harness-pack-gate'
+
+declare const provider: BillingProvider
+declare const licensee: string
+declare const allowedHosts: readonly string[]
+declare const trustedKeys: readonly TrustedKey[]
+declare function saveLicense(text: string): Promise<void>
+
 const link = await startCheckout(provider, { entitlement: 'pack-design', licensee }, { allowedHosts })
 // The buyer pays at link.url, then:
 const result = await collectLicense(provider, link.checkoutId, { entitlement: 'pack-design', licensee }, {
