@@ -175,6 +175,21 @@ describe('engines.dsh', () => {
   })
 })
 
+describe('engines.nexcore', () => {
+  it('decides over a legacy engines.dsh range and peers', () => {
+    const satisfied = { ...identity, engines: { nexcore: '*', dsh: '^0.2.0' }, peerDependencies: { '@nexcorecode/harness': '^0.2.0' } }
+    expect(evaluatePluginCompatibility(satisfied, {}, runtime)).toBeUndefined()
+    expect(evaluatePluginCompatibility({ ...identity, engines: { nexcore: '^0.2.0', dsh: '*' } }, {}, runtime)).toEqual({
+      ...identity, runtimeVersion: runtime, requirements: { 'engines.nexcore': '^0.2.0' }, exempted: false,
+    })
+  })
+
+  it('rejects a non-string engines.nexcore', () => {
+    expect(() => evaluatePluginCompatibility({ ...identity, engines: { nexcore: 1 } }, {}, runtime))
+      .toThrow('Plugin manifest engines.nexcore must be a string')
+  })
+})
+
 describe('exact-version exemptions', () => {
   const exemptions = { '@example/plugin@2.0.0': [runtime] }
 

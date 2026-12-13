@@ -24,11 +24,13 @@ export interface DshPackageManifest {
   peerDependencies?: Record<string, string>
   /** Runtime requirements; NexCoreCode compatibility is declarative until a reader enforces it. */
   engines?: DshEnginesManifest
-  /** NexCoreCode-specific author declarations. */
+  /** NexCoreCode-specific author declarations; readers use this field and ignore `dsh` when both are present. */
+  nexcore?: DshManifest
+  /** Legacy name of `nexcore`, read only when `nexcore` is absent. */
   dsh?: DshManifest
 }
 
-/** Public author fields under `package.json.dsh`; a package may declare several roles. */
+/** Public author fields under `package.json.nexcore` (legacy `package.json.dsh`); a package may declare several roles. */
 export interface DshManifest {
   /** Manifest format version, independent of the npm package and Session format versions. */
   manifestVersion?: 1
@@ -57,7 +59,9 @@ export interface PluginLocalizedMeta {
 
 /** Runtime version requirements under `package.json.engines`. */
 export interface DshEnginesManifest {
-  /** Compatible NexCoreCode versions as a SemVer range, including an exact version. */
+  /** Compatible NexCoreCode versions as a SemVer range, including an exact version; `dsh` is ignored when this is present. */
+  nexcore?: string
+  /** Legacy name of `nexcore`, read only when `nexcore` is absent. */
   dsh?: string
   /** Compatible Node.js versions. */
   node?: string

@@ -60,7 +60,7 @@ function writePackage(name: string): void {
   const root = join(dir, 'node_modules', ...name.split('/'))
   mkdirSync(join(root, 'lib'), { recursive: true })
   writeFileSync(join(root, 'package.json'), JSON.stringify({
-    name, exports: { './client': './lib/client.js', './package.json': './package.json' }, dsh: { client: { platform: 'web' } },
+    name, exports: { './client': './lib/client.js', './package.json': './package.json' }, nexcore: { client: { platform: 'web' } },
   }))
   writeFileSync(join(root, 'lib', 'client.js'), 'module.exports = {}\n')
 }

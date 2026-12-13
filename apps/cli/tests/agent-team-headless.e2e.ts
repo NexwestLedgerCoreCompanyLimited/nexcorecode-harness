@@ -28,7 +28,7 @@ describe('dsh run with Agent Teams enabled', () => {
         name: 'dsh-profile-headless',
         private: true,
         dependencies: {},
-        dsh: {
+        nexcore: {
           profile: {
             bundles: [
               '@nexcorecode/harness-base',

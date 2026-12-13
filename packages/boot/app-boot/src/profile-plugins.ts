@@ -1,8 +1,9 @@
 /** Installed profile dependencies and their bundle activation after package-manager operations. */
 
 import { join } from 'node:path'
+import type { DshBundleManifest } from '@nexcorecode/harness-package-manifest'
 import { assertBundlePlatform } from './bundle-platform.ts'
-import { readProfileManifest, resolveBundleDir, writeProfileManifest, type ProfileManifest } from './profile.ts'
+import { harnessSection, readProfileManifest, resolveBundleDir, withHarnessSection, writeProfileManifest, type ProfileManifest } from './profile.ts'
 
 /** Profile directory and installation used by the shared bundle resolver. */
 export interface ProfilePluginLocation {
@@ -56,6 +57,11 @@ function bundleManifest(location: ProfilePluginLocation, name: string): ProfileM
   return optionalManifest(location.binName, packageDir)
 }
 
+function bundleDeclaration(location: ProfilePluginLocation, name: string): DshBundleManifest | undefined {
+  const manifest = bundleManifest(location, name)
+  return manifest === undefined ? undefined : harnessSection(manifest)?.bundle
+}
+
 /**
  * Read installed versions and bundle declarations without requiring loadable plugin code.
  * Missing or unreadable installed metadata leaves the dependency visible for repair or removal.
@@ -64,13 +70,13 @@ function bundleManifest(location: ProfilePluginLocation, name: string): ProfileM
  */
 export function readProfilePlugins(location: ProfilePluginLocation): ProfilePluginInventory {
   const manifest = readProfileManifest(location.binName, location.profileDir)
-  const bundles = manifest.dsh?.profile?.bundles ?? []
+  const bundles = harnessSection(manifest)?.profile?.bundles ?? []
   const dependencies = Object.entries(manifest.dependencies ?? {}).map(([name, spec]) => {
     const installed = optionalManifest(location.binName, join(location.profileDir, 'node_modules', name))
     return {
       name,
       version: typeof installed?.version === 'string' ? installed.version : spec,
-      bundle: bundleManifest(location, name)?.dsh?.bundle?.patch !== undefined,
+      bundle: bundleDeclaration(location, name)?.patch !== undefined,
       enabled: bundles.includes(name),
     }
   })
@@ -87,7 +93,8 @@ export function readProfilePlugins(location: ProfilePluginLocation): ProfilePlug
 export function writeProfileBundles(
   profileDir: string, manifest: ProfileManifest, bundles: readonly string[],
 ): ProfileManifest {
-  const updated = { ...manifest, dsh: { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: [...bundles] } } }
+  const section = harnessSection(manifest)
+  const updated = withHarnessSection(manifest, { ...section, profile: { ...section?.profile, bundles: [...bundles] } })
   writeProfileManifest(profileDir, updated)
   return updated
 }
@@ -112,11 +119,11 @@ export function reconcileProfilePlugins(options: ProfilePluginLocation & {
   const disabled = new Set(options.preserveDisabled
     ? options.before.dependencies.filter(dependency => dependency.bundle && !dependency.enabled).map(dependency => dependency.name)
     : [])
-  const previous = after.manifest.dsh?.profile?.bundles ?? []
+  const previous = harnessSection(after.manifest)?.profile?.bundles ?? []
   const bundles = previous.filter(name => !(beforeNames.has(name) || afterNames.has(name)) || bundleNames.has(name))
   for (const dependency of after.dependencies) {
     if (dependency.bundle && !disabled.has(dependency.name) && !bundles.includes(dependency.name)) {
-      assertBundlePlatform(bundleManifest(options, dependency.name)?.dsh?.bundle?.platforms, process.platform)
+      assertBundlePlatform(bundleDeclaration(options, dependency.name)?.platforms, process.platform)
       bundles.push(dependency.name)
     }
   }

@@ -155,7 +155,7 @@
     "react-dom": "^18.2.0",
     "@nexcorecode/harness-error": "workspace:*"
   },
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml",
       "listedByDefault": false

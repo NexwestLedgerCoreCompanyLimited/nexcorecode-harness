@@ -41,7 +41,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

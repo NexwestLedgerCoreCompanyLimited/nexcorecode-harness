@@ -36,7 +36,7 @@ export function runtimeFixture(root: string, version = '1.0.0', nodeVersion = '2
     const path = writePackage(join(root, 'node_modules'), name, {
       version,
       ...(name === '@nexcorecode/harness' ? { dependencies: Object.fromEntries(names.slice(1).map(dependency => [dependency, version])) } : {}),
-      ...(bundle ? { dsh: { bundle: { patch: './bundle.yml' } } } : {}),
+      ...(bundle ? { nexcore: { bundle: { patch: './bundle.yml' } } } : {}),
     })
     if (bundle) writeFileSync(join(path, 'bundle.yml'), '[]\n')
   }

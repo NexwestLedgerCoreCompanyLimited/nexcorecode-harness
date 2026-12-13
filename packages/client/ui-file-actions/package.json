@@ -29,7 +29,7 @@
       "types": "./lib/types/types.d.ts"
     }
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-client-locale",

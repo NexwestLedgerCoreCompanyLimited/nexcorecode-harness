@@ -53,7 +53,7 @@
     "@nexcorecode/harness-client-test-runtime": "workspace:*",
     "@nexcorecode/harness-session": "workspace:*"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-api-session-controller",

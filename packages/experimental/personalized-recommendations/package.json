@@ -64,7 +64,7 @@
     "@nexcorecode/harness-tool-executor-native": "workspace:*",
     "@nexcorecode/harness-tools": "workspace:*"
   },
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

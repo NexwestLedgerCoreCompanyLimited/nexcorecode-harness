@@ -64,7 +64,7 @@
     "@nexcorecode/harness-agent-loop": "workspace:*"
   },
   "icon": "./icon.svg",
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

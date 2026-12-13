@@ -307,6 +307,20 @@ function persistentShells(ctx: Context, config: ResolvedConfig): PersistentShell
   return { get, reset }
 }
 
+function completedOutput(
+  ctx: Context,
+  owner: Agent,
+  id: TerminalSessionId,
+  latest: TerminalReadResult,
+  marker: CommandMarkers,
+  wrapped: string,
+  config: ResolvedConfig,
+): string | undefined {
+  if (!latest.text.includes(marker.end)) return undefined
+  const complete = commandOutput(retainedScrollback(ctx, owner, id, latest), marker, wrapped)
+  return complete === undefined ? undefined : renderCaptured(complete, config.maxOutputChars)
+}
+
 async function executeCommand(
   ctx: Context,
   shells: PersistentShells,
@@ -329,6 +343,7 @@ async function executeCommand(
   let first = true
   let fallback = ''
   let fallbackTruncated = false
+  let staleReadinessSkipped = false
 
   while (true) {
     // The shell may flip to exited between iterations (a fast `exit` can
@@ -379,20 +394,36 @@ async function executeCommand(
       // ToolRuntime publishes ABORTED after this cancelled invocation settles.
       return ''
     }
-    if (latest.text.includes(marker.end)) {
-      const complete = commandOutput(retainedScrollback(ctx, owner, id, latest), marker, wrapped)
-      if (complete !== undefined) return renderCaptured(complete, config.maxOutputChars)
-    }
+    const complete = completedOutput(ctx, owner, id, latest, marker, wrapped, config)
+    if (complete !== undefined) return complete
     if (result.sessionStatus.kind === 'exited') {
       return await respondToSessionExit(
         ctx, shells, owner, id, result.sessionStatus, marker, wrapped, fallback, fallbackTruncated, config,
       )
     }
+    // A stdin_read settlement before the shell echoed or ran any part of this
+    // wrapper comes from the previous command's prompt, which can reach the
+    // PTY reader after that command settled on its end marker. Poll once more
+    // instead of returning output that belongs to the previous command. The
+    // wrapper often completes during the pause, so read the scrollback before
+    // waiting on another settlement.
+    const sawWrapper = fallback.includes(marker.start) || latest.text.includes(marker.start)
+    if (result.waitReason === 'stdin_read' && !sawWrapper && !staleReadinessSkipped) {
+      staleReadinessSkipped = true
+      await pause()
+      const landed = completedOutput(
+        ctx, owner, id, ctx.terminals.read(owner, id, { offset: 0, count: SCROLLBACK_PAGE_LINES }), marker, wrapped, config,
+      )
+      if (landed !== undefined) return landed
+      continue
+    }
     // The shell reads stdin again (its prompt, or a foreground child's own
     // read) without having printed the end marker — an interrupt, a replaced
     // shell, or an interactive child. Return what was captured instead of
-    // spinning until the command deadline.
-    if (result.waitReason === 'stdin_read') {
+    // spinning until the command deadline. After a skipped stale settlement,
+    // a silence settlement that still shows no part of the wrapper means the
+    // input went to a reader that does not echo it.
+    if (result.waitReason === 'stdin_read' || (staleReadinessSkipped && !sawWrapper)) {
       const snapshot = retainedScrollback(ctx, owner, id, latest)
       return renderCaptured(
         partialOutput(snapshot, marker, wrapped, fallback, fallbackTruncated),

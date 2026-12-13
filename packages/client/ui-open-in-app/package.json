@@ -40,7 +40,7 @@
     "watch": "tsdown --watch"
   },
   "license": "MIT",
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-api-gateway",
