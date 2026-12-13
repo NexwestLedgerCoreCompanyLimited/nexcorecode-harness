@@ -2937,9 +2937,9 @@ function hasPackageSurface(model: PackageModel): boolean {
 }
 
 function isDualFacePackage(manifest: Record<string, unknown>): boolean {
-  const dsh = manifest.dsh
-  const client = dsh !== null && typeof dsh === 'object'
-    ? (dsh as Record<string, unknown>).client
+  const section = manifest.nexcore ?? manifest.dsh
+  const client = section !== null && typeof section === 'object'
+    ? (section as Record<string, unknown>).client
     : undefined
   return client !== null
     && typeof client === 'object'

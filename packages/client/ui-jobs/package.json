@@ -60,7 +60,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-api-job-controller",

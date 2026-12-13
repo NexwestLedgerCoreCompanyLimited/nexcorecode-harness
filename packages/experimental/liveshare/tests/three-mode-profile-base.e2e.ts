@@ -92,7 +92,7 @@ describe('three-mode acceptance: real-profile base', () => {
         name: 'dsh-profile-headless',
         private: true,
         dependencies: { '@nexcorecode/harness-experimental-liveshare': 'workspace:^' },
-        dsh: { profile: { bundles: ['@nexcorecode/harness-base', '@nexcorecode/harness-headless'] } },
+        nexcore: { profile: { bundles: ['@nexcorecode/harness-base', '@nexcorecode/harness-headless'] } },
       }, undefined, 2) + '\n')
       await writeFile(join(profileDir, 'cordis.patch.yml'), [
         '- id: llm-deepseek',

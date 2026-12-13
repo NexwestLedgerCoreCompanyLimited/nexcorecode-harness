@@ -27,7 +27,7 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "platform": "web",
       "inject": [

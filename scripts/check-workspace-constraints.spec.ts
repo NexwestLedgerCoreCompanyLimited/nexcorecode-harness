@@ -471,7 +471,7 @@ describe('package payload constraints', () => {
   it('includes a declared profile patch without a package-name allowlist', () => {
     expect(expectedDshPackageFiles({
       name: '@nexcorecode/harness-private-profile',
-      dsh: { bundle: { patch: './cordis.patch.yml' } },
+      nexcore: { bundle: { patch: './cordis.patch.yml' } },
     })).toEqual([
       'lib/index.js',
       'cordis.patch.yml',
@@ -482,7 +482,7 @@ describe('package payload constraints', () => {
     ])
     expect(expectedDshPackageFiles({
       name: '@nexcorecode/harness-private-profile',
-      dsh: { bundle: { patch: ['./cordis.patch.yml', './layers/web.patch.yml'] } },
+      nexcore: { bundle: { patch: ['./cordis.patch.yml', './layers/web.patch.yml'] } },
     })).toEqual([
       'lib/index.js',
       'cordis.patch.yml',

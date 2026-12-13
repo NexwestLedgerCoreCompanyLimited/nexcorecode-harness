@@ -11,7 +11,7 @@
   "dependencies": {
     "@nexcorecode/schemastery": "*"
   },
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

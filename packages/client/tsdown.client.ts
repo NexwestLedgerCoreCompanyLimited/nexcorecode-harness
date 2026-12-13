@@ -559,6 +559,8 @@ interface PackageManifest {
   readonly optionalDependencies?: Record<string, string>
   /** Package exports; the browser face emits assets only while `./assets/*` publishes `lib/assets`. */
   readonly exports?: Readonly<Record<string, unknown>>
+  readonly nexcore?: { readonly client?: { readonly external?: unknown } }
+  /** Legacy name of `nexcore`, read only when `nexcore` is absent. */
   readonly dsh?: { readonly client?: { readonly external?: unknown } }
 }
 
@@ -622,14 +624,14 @@ export function requestedExternals(
  * Module-table specifiers one package requests. The shell baseline is implicit
  * for every dynamic bundle; `dsh.client.external` only adds package-specific
  * dynamic rows or subpaths.
- * @param manifest - the package's own manifest, whose `dsh.client` declaration adds requests.
+ * @param manifest - the package's own manifest, whose `nexcore.client` (legacy `dsh.client`) declaration adds requests.
  * @returns the baseline plus the package's explicit requests.
  */
 function clientExternals(manifest: PackageManifest): ReadonlySet<string> {
   return new Set([
     ...PLATFORM_MODULES,
     ...PRELOADED_CLIENT_EXTERNALS,
-    ...requestedExternals(manifest.name, manifest.dsh?.client ?? {}),
+    ...requestedExternals(manifest.name, (manifest.nexcore ?? manifest.dsh)?.client ?? {}),
   ])
 }
 

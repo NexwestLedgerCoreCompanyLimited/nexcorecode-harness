@@ -62,7 +62,7 @@
     "@nexcorecode/harness-client-store": "workspace:*",
     "@nexcorecode/harness-client-ui-plugin-manager": "workspace:*"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-api-remotes",

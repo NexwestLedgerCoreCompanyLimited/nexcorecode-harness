@@ -55,13 +55,16 @@ export interface MarketInstallation {
   readonly installedVersion?: string
 }
 
-/** Whether the running NexCoreCode version satisfies a version's `engines.dsh`, as NexCoreCode's installation check evaluates it. */
+/**
+ * Whether the running NexCoreCode version satisfies a version's `engines.nexcore` (legacy `engines.dsh`), as
+ * NexCoreCode's installation check evaluates it.
+ */
 export type MarketCompatibility =
   | { readonly compatible: true }
   | {
     readonly compatible: false
     readonly runtimeVersion: string
-    /** The unmet requirement, keyed `engines.dsh`. */
+    /** The unmet requirement, keyed by the engines field read: `engines.nexcore` or legacy `engines.dsh`. */
     readonly requirements: Readonly<Record<string, string>>
     /** Whether the profile holds a version exemption for this exact package and runtime version. */
     readonly exempted: boolean

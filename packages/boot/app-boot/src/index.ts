@@ -78,6 +78,8 @@ export {
   resolveBundleDir,
   resolveProfileDir,
   writeProfileManifest,
+  harnessSection,
+  withHarnessSection,
   type Profile,
   type ProfileLayer,
   type SkippedBundle,

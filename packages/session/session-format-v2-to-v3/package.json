@@ -29,7 +29,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "nexcore": {
     "sessionFormatMigration": {
       "from": 2,
       "to": 3,

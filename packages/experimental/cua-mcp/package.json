@@ -35,7 +35,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

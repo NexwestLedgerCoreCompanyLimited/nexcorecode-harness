@@ -38,7 +38,7 @@
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "external": [
         "@nexcorecode/harness-api-gateway/client"

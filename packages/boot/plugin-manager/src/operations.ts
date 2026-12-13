@@ -9,7 +9,7 @@ import { withFileLock, writeFileAtomic } from '@nexcorecode/harness-atomic-write
 import {
   assertBundlePlatform, UnsupportedBundlePlatformError, bundlePatchPaths, initProfile, readProfileManifest,
   resolveBundleDir, resolveProfileDir, loadOverlayPatches, composeEntries, readProfileVersionExemptions,
-  evaluatePluginCompatibility, pluginCompatibilityWarning, type ProfileManifest,
+  evaluatePluginCompatibility, pluginCompatibilityWarning, harnessSection, withHarnessSection, type ProfileManifest,
 } from '@nexcorecode/harness-app-boot'
 import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@nexcorecode/harness-official-bundles'
 import { scrubbedParentEnv } from '@nexcorecode/harness-subprocess'
@@ -81,7 +81,7 @@ export function anchorPathSpec(argument: string, cwd: string): string {
 export function bundleManifest(name: string, dir: string, anchor: string): ProfileManifest | undefined {
   const packageDir = resolveBundleDir('nexcore', name, anchor, dir)
   const manifest = readProfileManifest('nexcore', packageDir)
-  return manifest.dsh?.bundle?.patch === undefined ? undefined : manifest
+  return harnessSection(manifest)?.bundle?.patch === undefined ? undefined : manifest
 }
 
 /** Atomically save a profile manifest while retaining unrelated fields.
@@ -97,7 +97,7 @@ async function reconcile(before: ProfileManifest, dir: string, anchor: string, o
   const after = readProfileManifest('nexcore', dir)
   const dependencies = Object.keys(after.dependencies ?? {})
   const beforeDeps = new Set(Object.keys(before.dependencies ?? {}))
-  const previous = after.dsh?.profile?.bundles ?? []
+  const previous = harnessSection(after)?.profile?.bundles ?? []
   const unsupported: string[] = []
   const bundles = previous.filter((name) => {
     if (!beforeDeps.has(name) && !dependencies.includes(name)) return true
@@ -106,24 +106,25 @@ async function reconcile(before: ProfileManifest, dir: string, anchor: string, o
   for (const name of dependencies) {
     if (beforeDeps.has(name)) continue
     const metadata = bundleManifest(name, dir, anchor)
-    if (metadata?.dsh?.bundle === undefined) {
-      options.onOutput?.(`nexcore: warning: ${name} declares no dsh.bundle — installed as a plain dependency, not a profile layer\n`, 'stderr')
+    const declared = metadata === undefined ? undefined : harnessSection(metadata)?.bundle
+    if (declared === undefined) {
+      options.onOutput?.(`nexcore: warning: ${name} declares no nexcore.bundle — installed as a plain dependency, not a profile layer\n`, 'stderr')
       continue
     }
-    try { assertBundlePlatform(metadata.dsh.bundle.platforms, process.platform) } catch (error) {
+    try { assertBundlePlatform(declared.platforms, process.platform) } catch (error) {
       if (!(error instanceof UnsupportedBundlePlatformError)) throw error
       unsupported.push(`${name}: ${error.message}`)
       continue
     }
-    for (const file of bundlePatchPaths(resolveBundleDir('nexcore', name, anchor, dir), metadata.dsh.bundle)) loadOverlayPatches('nexcore', file)
+    for (const file of bundlePatchPaths(resolveBundleDir('nexcore', name, anchor, dir), declared)) loadOverlayPatches('nexcore', file)
     if (!bundles.includes(name)) {
       bundles.push(name)
     }
   }
   if (unsupported.length > 0) return unsupported
   if (JSON.stringify(previous) === JSON.stringify(bundles)) return []
-  after.dsh = { ...after.dsh, profile: { ...after.dsh?.profile, bundles } }
-  await saveManifest(dir, after)
+  const section = harnessSection(after)
+  await saveManifest(dir, withHarnessSection(after, { ...section, profile: { ...section?.profile, bundles } }))
   return []
 }
 
@@ -170,7 +171,7 @@ function namedSpecs(args: readonly string[]): string[] {
 
 /** The manifest a named spec would install, read without installing it.
  * A path spec is read from disk. A registry spec asks pnpm's own configuration for the version the
- * range selects and its dsh requirements (`engines` and peerDependencies). A git or tarball spec needs the fetch itself, so the
+ * range selects and its NexCoreCode requirements (`engines` and peerDependencies). A git or tarball spec needs the fetch itself, so the
  * check after installation is what judges it.
  * @param dir Profile directory the lookup runs in.
  * @param spec Anchored install spec.
@@ -262,7 +263,7 @@ function directDependencies(manifest: ProfileManifest): Record<string, string> {
 
 /** Inspect only plugin rows contributed by the changed bundle, not its dependency closure. */
 function bundleComponentManifests(manifest: ProfileManifest, dir: string, anchor: string): ProfileManifest[] {
-  const bundle = manifest.dsh?.bundle
+  const bundle = harnessSection(manifest)?.bundle
   if (bundle === undefined) return []
   const patches = bundlePatchPaths(dir, bundle).flatMap(file => loadOverlayPatches('nexcore', file))
   const names = new Set<string>()
@@ -513,9 +514,12 @@ export async function runProfilePnpm(
           if (name === expected?.name) {
             seen = true
             if (installedAs !== wanted) fail('unexpected-package', `${installedAs} is installed where ${String(wanted)} was expected`)
-            else if (manifest.dsh?.bundle === undefined) fail('not-bundle', `${installedAs} declares no bundle`)
-            // The caller loads these patches next; one that cannot load is refused here, while its modules can go back.
-            else for (const file of bundlePatchPaths(packageDir, manifest.dsh.bundle)) loadOverlayPatches('nexcore', file)
+            else {
+              const bundle = harnessSection(manifest)?.bundle
+              if (bundle === undefined) fail('not-bundle', `${installedAs} declares no bundle`)
+              // The caller loads these patches next; one that cannot load is refused here, while its modules can go back.
+              else for (const file of bundlePatchPaths(packageDir, bundle)) loadOverlayPatches('nexcore', file)
+            }
           } else if (wanted !== undefined && !untouched) {
             fail('unexpected-package', `${installedAs} is installed where ${wanted} was expected`)
           }
