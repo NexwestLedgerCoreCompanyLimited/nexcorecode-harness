@@ -24,7 +24,7 @@ import pytest
 from pydantic import BaseModel
 
 from nexcorecode_harness.models import CommandExecution
-from nexcorecode_harness import DeepSeekHarness, Notification, RunResult, Session
+from nexcorecode_harness import NexCoreCodeHarness, Notification, RunResult, Session
 from nexcorecode_harness.client import UserQuestionHandler
 
 
@@ -243,7 +243,7 @@ def _dsh_bin() -> str | None:
 
 @dataclass
 class _Runtime:
-    harness: DeepSeekHarness
+    harness: NexCoreCodeHarness
     model: _ModelServer
     workers: ThreadPoolExecutor
     logs: Path
@@ -286,7 +286,7 @@ def _runtime(
     patches = (patch,) if capture_patch is None else (patch, capture_patch.resolve())
     dsh_bin = _dsh_bin()
     with _ModelServer(completions) as model_server, ThreadPoolExecutor(max_workers=2) as workers:
-        harness = DeepSeekHarness(
+        harness = NexCoreCodeHarness(
             cwd=str(workspace), runtime_cwd=str(workspace), dsh_home=str(home),
             dsh_bin=dsh_bin, profile="sdk", patches=tuple(str(item) for item in patches), model=model,
             base_url=model_server.url, api_key="keyless-commands-runtime",

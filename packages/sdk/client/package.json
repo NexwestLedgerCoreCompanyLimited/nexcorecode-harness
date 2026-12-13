@@ -1,6 +1,6 @@
 {
   "name": "@nexcorecode/harness-sdk-client",
-  "description": "TypeScript client SDK for driving a NexCoreCode Harness runtime subprocess over stdio JSON-RPC: the DeepSeekHarness high-level turns API and the lower-level HarnessClient",
+  "description": "TypeScript client SDK for driving a NexCoreCode Harness runtime subprocess over stdio JSON-RPC: the NexCoreCodeHarness high-level turns API and the lower-level HarnessClient",
   "version": "0.2.2-rc.5",
   "publishConfig": {
     "access": "public"

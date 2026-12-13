@@ -1,5 +1,5 @@
 /**
- * Low-level JSON-RPC client for a DeepSeek Harness SDK runtime subprocess.
+ * Low-level JSON-RPC client for a NexCoreCode Harness SDK runtime subprocess.
  * {@link HarnessClient} owns the child process: it spawns the runtime, speaks
  * the `@nexcorecode/harness-sdk-protocol` wire over the child's stdio, fans
  * server notifications out to subscriptions, and tears the child down to
@@ -181,7 +181,7 @@ class NotificationSubscriptionImpl implements NotificationSubscription {
 }
 
 /**
- * JSON-RPC client for the DeepSeek Harness SDK runtime over subprocess stdio.
+ * JSON-RPC client for the NexCoreCode Harness SDK runtime over subprocess stdio.
  *
  * The subprocess starts lazily on {@link start} and is owned by this instance
  * until {@link close}, which requests protocol `shutdown` and then walks the

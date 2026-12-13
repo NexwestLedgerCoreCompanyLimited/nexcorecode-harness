@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from nexcorecode_harness import DeepSeekHarness, HarnessClient, HarnessConfig, UserQuestionRequest
+from nexcorecode_harness import NexCoreCodeHarness, HarnessClient, HarnessConfig, UserQuestionRequest
 from nexcorecode_harness.errors import TransportClosedError
 
 
@@ -173,7 +173,7 @@ def test_callback_failure_is_returned_to_runtime_and_reader_remains_usable(runti
 
 
 def test_high_level_config_installs_the_same_native_callback(runtime: Path, tmp_path: Path) -> None:
-    with DeepSeekHarness(
+    with NexCoreCodeHarness(
         cwd=str(tmp_path), _launch_args=(sys.executable, str(runtime)),
         on_user_question=lambda _request, _cancelled: {"answers": [{"id": "format", "selected": [], "custom": "JSON"}]},
     ) as harness:

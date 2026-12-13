@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from nexcorecode_harness import DeepSeekHarness, HarnessClient, ResumeSessionOptions
+from nexcorecode_harness import NexCoreCodeHarness, HarnessClient, ResumeSessionOptions
 from nexcorecode_harness.errors import JsonRpcError
 
 
@@ -50,7 +50,7 @@ for line in sys.stdin:
 """,
         encoding="utf-8",
     )
-    with DeepSeekHarness(
+    with NexCoreCodeHarness(
         _launch_args=(sys.executable, str(script)),
         env={"OUTCOME": outcome, "REQUESTS": str(requests)},
     ) as harness:

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DeepSeekHarness, type SdkUserQuestionRequest } from '@nexcorecode/harness-sdk-client'
+import { NexCoreCodeHarness, type SdkUserQuestionRequest } from '@nexcorecode/harness-sdk-client'
 import { clearAmbientProxyEnv } from '../../../../../scripts/test-proxy-environment.ts'
 import { expect, it, onTestFinished } from 'vitest'
 import { messagesResponse } from './fixtures/messages-response.ts'
@@ -31,7 +31,7 @@ it.each([
         requests.length === 1 ? 'tool_use' : 'end_turn'))
     })
   })
-  const state: { harness?: DeepSeekHarness } = {}
+  const state: { harness?: NexCoreCodeHarness } = {}
   onTestFinished(async () => {
     try { await state.harness?.close() } finally {
       try {
@@ -53,7 +53,7 @@ it.each([
   clearAmbientProxyEnv(env)
   const seen: SdkUserQuestionRequest[] = []
   const entered = Promise.withResolvers<AbortSignal>()
-  const harness = state.harness = new DeepSeekHarness({
+  const harness = state.harness = new NexCoreCodeHarness({
     cwd: root, dshHome: join(root, '.dsh'), env, model: 'deepseek-v4-pro', maxTokens: 1234, initializeTimeoutMs: 30_000,
     patches: mode === 'ptc' ? [fileURLToPath(new URL('../../../config/examples/ptc.yml', import.meta.url))] : [],
     onUserQuestion: async (request, { signal }) => {
