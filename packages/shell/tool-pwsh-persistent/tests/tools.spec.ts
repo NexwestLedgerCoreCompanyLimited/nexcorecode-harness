@@ -109,6 +109,9 @@ type StubMode =
   | 'with-echo'
   | 'exit-after-send'
   | 'prompt-collision'
+  | 'stale-prompt'
+  | 'stale-prompt-landed'
+  | 'silent-reader'
 
 const START_PATTERN = /__DSH_PERSISTENT_PWSH_START_[^_]+(?:-[^_]+)*__/
 const END_PATTERN = /__DSH_PERSISTENT_PWSH_END_[^:]+:/
@@ -164,6 +167,30 @@ class StubTerminalSession implements TerminalBackendSession {
       const output = `pwsh: syntax error\n${this.motd}`
       this.scrollback += output
       return this.operation(Promise.resolve(this.result(output, 'stdin_read')))
+    }
+    if (this.mode === 'stale-prompt') {
+      // The previous command's prompt reaches the reader after this wrapper
+      // was written; the wrapper's own output arrives on the next poll.
+      this.mode = 'normal'
+      this.pendingText = request.text
+      this.scrollback += this.motd
+      return this.operation(Promise.resolve(this.result(this.motd, 'stdin_read')), this.motd)
+    }
+    if (this.mode === 'stale-prompt-landed') {
+      // The previous command's prompt settles the send, and the wrapper's own
+      // output lands while the tool pauses before its next poll.
+      this.mode = 'normal'
+      const start = START_PATTERN.exec(request.text)?.[0]
+      const end = END_PATTERN.exec(request.text)?.[0]
+      this.scrollback += this.motd
+      setTimeout(() => {
+        this.scrollback += `${start ?? ''}\nhello from stub\n${end ?? ''}0\n${this.motd}`
+      }, 0)
+      return this.operation(Promise.resolve(this.result(this.motd, 'stdin_read')), this.motd)
+    }
+    if (this.mode === 'silent-reader') {
+      // A foreground reader consumes the wrapper without echoing it.
+      return this.operation(Promise.resolve(this.result('', request.text.length > 0 ? 'stdin_read' : 'inferred_idle')))
     }
     if (this.mode === 'prompt-only' || this.mode === 'prompt-crlf') {
       const newline = this.mode === 'prompt-crlf' ? '\r\n' : '\n'
@@ -588,6 +615,38 @@ describe('tool-pwsh-persistent', () => {
     // The backend owns the prompt text, so the fallback retains it verbatim.
     expect(result.endsWith('stub> ')).toBe(true)
     expect(result).not.toContain('DSH_PERSISTENT_PWSH_START')
+  })
+
+  it("polls past a previous command's late prompt instead of returning its output", async () => {
+    const { ctx, owner, stub } = await setup({ backendType: 'stub', maxOutputChars: 1_000 })
+    await call(ctx, owner, 'warm up')
+    const session = stub.sessions[0]!
+    session.mode = 'stale-prompt'
+    session.sends = 0
+    expect(text(await call(ctx, owner, 'observe'))).toBe('hello from stub')
+    expect(session.sends).toBe(2)
+  })
+
+  it('returns output that lands during the pause after a late prompt without another send', async () => {
+    const { ctx, owner, stub } = await setup({ backendType: 'stub', maxOutputChars: 1_000 })
+    await call(ctx, owner, 'warm up')
+    const session = stub.sessions[0]!
+    session.mode = 'stale-prompt-landed'
+    session.sends = 0
+    expect(text(await call(ctx, owner, 'observe'))).toBe('hello from stub')
+    expect(session.sends).toBe(1)
+  })
+
+  it('returns after one extra poll when a non-echoing reader takes the wrapper', async () => {
+    const { ctx, owner, stub } = await setup({ backendType: 'stub', maxOutputChars: 1_000 })
+    await call(ctx, owner, 'warm up')
+    const session = stub.sessions[0]!
+    session.mode = 'silent-reader'
+    session.sends = 0
+    session.scrollback = ''
+    expect(text(await call(ctx, owner, 'typed into a password prompt'))).not.toContain('hello from stub')
+    expect(session.sends).toBe(2)
+    expect(session.closed).toEqual([])
   })
 
   it('does not attribute old scrollback truncation to a complete current command', async () => {
