@@ -31,7 +31,7 @@ export const WEB_PROFILE_BUNDLES: readonly string[] = ['@nexcorecode/harness-bas
 interface PackageManifest {
   name?: unknown
   nexcore?: { bundle?: { patch?: unknown }; client?: unknown }
-  dsh?: { bundle?: { patch?: unknown }; client?: unknown }
+  dsh?: { client?: unknown }
 }
 
 /** One bundle: where its package.json is (plugin names resolve from there) and its parsed patch list. */
@@ -89,8 +89,7 @@ export function bundleRoster(
 function readLayer(bundle: string, anchor: string): BundleLayer {
   const manifestPath = locateManifest([anchor], bundle)
   if (manifestPath === undefined) throw new Error(`client-test-runtime: cannot resolve bundle ${bundle} from ${anchor}`)
-  const layer = readManifest(manifestPath)
-  const declared = (layer.nexcore ?? layer.dsh)?.bundle?.patch
+  const declared = readManifest(manifestPath).nexcore?.bundle?.patch
   const files = typeof declared === 'string' ? [declared] : declared
   if (!Array.isArray(files) || !files.every(file => typeof file === 'string')) {
     throw new Error(`client-test-runtime: bundle ${bundle} declares no nexcore.bundle.patch file list in ${manifestPath}`)
