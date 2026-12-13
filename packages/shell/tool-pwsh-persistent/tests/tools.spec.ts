@@ -110,6 +110,7 @@ type StubMode =
   | 'exit-after-send'
   | 'prompt-collision'
   | 'stale-prompt'
+  | 'stale-prompt-landed'
   | 'silent-reader'
 
 const START_PATTERN = /__DSH_PERSISTENT_PWSH_START_[^_]+(?:-[^_]+)*__/
@@ -173,6 +174,18 @@ class StubTerminalSession implements TerminalBackendSession {
       this.mode = 'normal'
       this.pendingText = request.text
       this.scrollback += this.motd
+      return this.operation(Promise.resolve(this.result(this.motd, 'stdin_read')), this.motd)
+    }
+    if (this.mode === 'stale-prompt-landed') {
+      // The previous command's prompt settles the send, and the wrapper's own
+      // output lands while the tool pauses before its next poll.
+      this.mode = 'normal'
+      const start = START_PATTERN.exec(request.text)?.[0]
+      const end = END_PATTERN.exec(request.text)?.[0]
+      this.scrollback += this.motd
+      setTimeout(() => {
+        this.scrollback += `${start ?? ''}\nhello from stub\n${end ?? ''}0\n${this.motd}`
+      }, 0)
       return this.operation(Promise.resolve(this.result(this.motd, 'stdin_read')), this.motd)
     }
     if (this.mode === 'silent-reader') {
@@ -612,6 +625,16 @@ describe('tool-pwsh-persistent', () => {
     session.sends = 0
     expect(text(await call(ctx, owner, 'observe'))).toBe('hello from stub')
     expect(session.sends).toBe(2)
+  })
+
+  it('returns output that lands during the pause after a late prompt without another send', async () => {
+    const { ctx, owner, stub } = await setup({ backendType: 'stub', maxOutputChars: 1_000 })
+    await call(ctx, owner, 'warm up')
+    const session = stub.sessions[0]!
+    session.mode = 'stale-prompt-landed'
+    session.sends = 0
+    expect(text(await call(ctx, owner, 'observe'))).toBe('hello from stub')
+    expect(session.sends).toBe(1)
   })
 
   it('returns after one extra poll when a non-echoing reader takes the wrapper', async () => {
