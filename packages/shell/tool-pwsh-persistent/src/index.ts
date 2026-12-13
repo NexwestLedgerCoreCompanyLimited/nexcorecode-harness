@@ -329,6 +329,7 @@ async function executeCommand(
   let first = true
   let fallback = ''
   let fallbackTruncated = false
+  let staleReadinessSkipped = false
 
   while (true) {
     // The shell may flip to exited between iterations (a fast `exit` can
@@ -388,11 +389,23 @@ async function executeCommand(
         ctx, shells, owner, id, result.sessionStatus, marker, wrapped, fallback, fallbackTruncated, config,
       )
     }
+    // A stdin_read settlement before the shell echoed or ran any part of this
+    // wrapper comes from the previous command's prompt, which can reach the
+    // PTY reader after that command settled on its end marker. Poll once more
+    // instead of returning output that belongs to the previous command.
+    const sawWrapper = fallback.includes(marker.start) || latest.text.includes(marker.start)
+    if (result.waitReason === 'stdin_read' && !sawWrapper && !staleReadinessSkipped) {
+      staleReadinessSkipped = true
+      await pause()
+      continue
+    }
     // The shell reads stdin again (its prompt, or a foreground child's own
     // read) without having printed the end marker — an interrupt, a replaced
     // shell, or an interactive child. Return what was captured instead of
-    // spinning until the command deadline.
-    if (result.waitReason === 'stdin_read') {
+    // spinning until the command deadline. After a skipped stale settlement,
+    // a silence settlement that still shows no part of the wrapper means the
+    // input went to a reader that does not echo it.
+    if (result.waitReason === 'stdin_read' || (staleReadinessSkipped && !sawWrapper)) {
       const snapshot = retainedScrollback(ctx, owner, id, latest)
       return renderCaptured(
         partialOutput(snapshot, marker, wrapped, fallback, fallbackTruncated),
