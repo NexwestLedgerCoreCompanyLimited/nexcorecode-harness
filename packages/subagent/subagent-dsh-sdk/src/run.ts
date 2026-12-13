@@ -13,8 +13,8 @@
 import { randomUUID } from 'node:crypto'
 import { brandString } from '@nexcorecode/harness-brand'
 import {
-  DeepSeekHarness,
-  type DeepSeekHarnessOptions,
+  NexCoreCodeHarness,
+  type NexCoreCodeHarnessOptions,
   JsonRpcResponseError,
   SdkProtocolError,
   TransportClosedError,
@@ -113,8 +113,8 @@ class SdkRunFailure extends Error {
 }
 
 /** Runtime constructor seam replaced only by package-local fake-runtime tests. */
-export const internals: { createHarness(options: DeepSeekHarnessOptions): DeepSeekHarness } = {
-  createHarness: options => new DeepSeekHarness(options),
+export const internals: { createHarness(options: NexCoreCodeHarnessOptions): NexCoreCodeHarness } = {
+  createHarness: options => new NexCoreCodeHarness(options),
 }
 
 /**

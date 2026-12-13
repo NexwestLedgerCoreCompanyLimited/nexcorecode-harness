@@ -56,7 +56,7 @@ import {
   type WorkspaceSnapshotEntry,
 } from '@nexcorecode/harness-session-snapshot'
 import {
-  DeepSeekHarness,
+  NexCoreCodeHarness,
   type HarnessNotification,
   type NotificationSubscription,
   type RunResult,
@@ -867,7 +867,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
       return { answers: [{ id: question.id, selected: [choice === 'approve' ? 'Approve' : 'Keep planning'],
         ...choice === 'keep' ? { custom: 'Add rollback.' } : {} }] }
     }
-  const createHarness = (model = route.model): DeepSeekHarness => new DeepSeekHarness({
+  const createHarness = (model = route.model): NexCoreCodeHarness => new NexCoreCodeHarness({
     profile: scenario.manifest.profile,
     ...(assertions.approvalOutcomes === undefined ? {} : { approvalRequests: true }),
     patches,

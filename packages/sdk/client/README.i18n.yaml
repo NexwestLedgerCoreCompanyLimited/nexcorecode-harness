@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/sdk/client/README.md
 /:
-  en: 39713b614d1a0ebb
-  zh: a14e0c16659d8337
+  en: cee7af1262d7dae5
+  zh: 8ba397ac146e9f52
 /nexcorecode-harness-sdk-client:
   en: 6f0fefb1748e3651
   zh: 4cde0dbc28e85499
@@ -15,11 +15,11 @@
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /nexcorecode-harness-sdk-client/use-this-package:
-  en: 5a3d56e0605581d5
-  zh: 364e1562532f0039
-/nexcorecode-harness-sdk-client/use-this-package/running-agent-turns-with-deepseekharness:
-  en: 3794cc61479afc8d
-  zh: c9597493d1c1043f
+  en: 86a7950568ff239d
+  zh: 4c3390073e8e9262
+/nexcorecode-harness-sdk-client/use-this-package/running-agent-turns-with-nexcorecodeharness:
+  en: 69539df98084121e
+  zh: 9c1459cad32e8e2d
 /nexcorecode-harness-sdk-client/use-this-package/run-text-and-native-commands:
   en: 0a0c9f44ccf17841
   zh: 1f881e22a10dbe49
@@ -27,17 +27,17 @@
   en: 93f5f28fa70aa1d8
   zh: 224b850b2f801bf2
 /nexcorecode-harness-sdk-client/use-this-package/native-user-questions:
-  en: f5b9d6a7363bd9e5
-  zh: f53b3786d22a729d
+  en: 4611f200c42570e3
+  zh: 83ba8b58c08acd1c
 /nexcorecode-harness-sdk-client/understand-the-implementation:
   en: 8773f50c51da85f0
   zh: 4649ebc69357deb0
 /nexcorecode-harness-sdk-client/understand-the-implementation/design-concept:
-  en: ac3c6eae3f8248fc
-  zh: b929079016396c8e
+  en: 86641e38a1ef3273
+  zh: c0e1671c8f4324f4
 /nexcorecode-harness-sdk-client/understand-the-implementation/source-map:
-  en: ee896439a5c07ca3
-  zh: 1b18751fe2db250e
+  en: 38f9c7d55043996b
+  zh: 13c1a4515d67cec7
 /nexcorecode-harness-sdk-client/understand-the-implementation/owned-activity-flow:
   en: 94a42babac5f1c7d
   zh: df9e42ed02f7d002

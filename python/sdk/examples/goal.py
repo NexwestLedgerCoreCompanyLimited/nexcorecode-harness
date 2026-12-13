@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 
-from nexcorecode_harness import DeepSeekHarness, Notification
+from nexcorecode_harness import NexCoreCodeHarness, Notification
 from nexcorecode_harness.api import final_response
 
 
@@ -40,7 +40,7 @@ def main() -> None:
     args = parser.parse_args()
     if not args.objective.strip() or not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0:
         parser.error("objective must be non-blank and timeout-seconds must be finite and positive")
-    with DeepSeekHarness(
+    with NexCoreCodeHarness(
         dsh_home=str(args.dsh_home.resolve()), cwd=str(args.workspace.resolve()),
         profile="sdk", model=args.model, env={"DSH_PERMISSION_MODE": "workspace-write"},
     ) as harness:

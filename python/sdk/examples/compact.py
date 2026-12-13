@@ -7,7 +7,7 @@ import argparse
 import os
 from pathlib import Path
 
-from nexcorecode_harness import DeepSeekHarness, RunResult
+from nexcorecode_harness import NexCoreCodeHarness, RunResult
 
 
 def display(result: RunResult) -> None:
@@ -33,7 +33,7 @@ def main() -> None:
     if not readme.is_file():
         parser.error("--workspace must contain README.md to provide conversation history")
 
-    with DeepSeekHarness(
+    with NexCoreCodeHarness(
         dsh_home=str(args.dsh_home.resolve()),
         cwd=str(workspace),
         profile="sdk",
