@@ -18,7 +18,7 @@ const root = resolve(import.meta.dirname, '..')
 
 interface Manifest {
   name: string
-  dsh?: { bundle?: DshBundleManifest }
+  nexcore?: { bundle?: DshBundleManifest }
 }
 
 const bundles = new Map(globSync('packages/*/*/package.json', { cwd: root }).map((path) => {
@@ -28,8 +28,8 @@ const bundles = new Map(globSync('packages/*/*/package.json', { cwd: root }).map
 
 function bundle(name: string): { dir: string; patches: ReturnType<typeof loadOverlayPatches> } {
   const entry = bundles.get(name)
-  if (entry?.manifest.dsh?.bundle === undefined) throw new Error(`${name} is not a workspace bundle`)
-  return { dir: entry.dir, patches: bundlePatchPaths(entry.dir, entry.manifest.dsh.bundle).flatMap(path => loadOverlayPatches('test', path)) }
+  if (entry?.manifest.nexcore?.bundle === undefined) throw new Error(`${name} is not a workspace bundle`)
+  return { dir: entry.dir, patches: bundlePatchPaths(entry.dir, entry.manifest.nexcore.bundle).flatMap(path => loadOverlayPatches('test', path)) }
 }
 
 /** Optional bundles that compose a profile of their own; the plugin page hides them, the Host inventory still reports them. */
@@ -58,7 +58,7 @@ function profileLayers(surface: 'web' | 'desktop'): ReturnType<typeof loadOverla
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
   if (surface === 'desktop') createPluginProfile(directory)
   else initProfile(directory, PROFILE_TEMPLATES.web!.bundles)
-  const names = readProfileManifest('test', directory).dsh?.profile?.bundles
+  const names = readProfileManifest('test', directory).nexcore?.profile?.bundles
   if (names === undefined) throw new Error(`${surface} profile has no bundle list`)
   return names.map(name => bundle(name).patches)
 }
@@ -97,7 +97,7 @@ describe.each(['web', 'desktop'] as const)('%s optional bundle overrides', (surf
 
 describe('optional bundles', () => {
   it('admits Computer Use on macOS and native Windows Hosts', () => {
-    expect(bundles.get('@nexcorecode/harness-cua-bundle')?.manifest.dsh?.bundle?.platforms).toEqual(['darwin', 'win32'])
+    expect(bundles.get('@nexcorecode/harness-cua-bundle')?.manifest.nexcore?.bundle?.platforms).toEqual(['darwin', 'win32'])
   })
   const shipped = ['@nexcorecode/harness-base', '@nexcorecode/harness-web-app'].map(name => bundle(name).patches)
 

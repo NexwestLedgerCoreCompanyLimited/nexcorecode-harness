@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.5/nexcore-manifest-key/guide.md
+/:
+  en: 243424d93eb46eeb
+  zh: 646294e6bee8f613
+/the-nexcore-manifest-key-in-package-json:
+  en: f6606038900ef50f
+  zh: 573b6c7e70f0a3b6
+/the-nexcore-manifest-key-in-package-json/change:
+  en: 93229347710fa27c
+  zh: 1712f6740a0c556e
+/the-nexcore-manifest-key-in-package-json/migration:
+  en: a1ea04d5f1207ca9
+  zh: b2eafbe86fbca847

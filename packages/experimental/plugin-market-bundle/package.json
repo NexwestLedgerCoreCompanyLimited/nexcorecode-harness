@@ -46,7 +46,7 @@
   "devDependencies": {
     "@nexcorecode/cordis": "workspace:~"
   },
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

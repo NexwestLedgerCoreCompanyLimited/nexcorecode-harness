@@ -169,7 +169,7 @@
     "@nexcorecode/harness-client-ui-approval": "workspace:*",
     "@nexcorecode/harness-client-ui-conversation": "workspace:*"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-api-remotes",

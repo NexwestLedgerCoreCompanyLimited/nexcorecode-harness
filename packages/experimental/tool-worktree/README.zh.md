@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在 GUI 中启用[变更请求与工作树](../forge-bundle/README.zh.md)。独立组合包在插件页没有卡片。未组合 Web 应用的 profile 可以在 `dsh.profile.bundles` 中选择它；它一起加载[工作树运行时](../worktree/README.zh.md)与本工具。关闭后会移除 `enter_worktree` 与 `exit_worktree`，已有检出目录与分支会保留；已在工作树中的 Session 会留在原处，直到 Host 操作移动它。
+在 GUI 中启用[变更请求与工作树](../forge-bundle/README.zh.md)。独立组合包在插件页没有卡片。未组合 Web 应用的 profile 可以在 `nexcore.profile.bundles` 中选择它；它一起加载[工作树运行时](../worktree/README.zh.md)与本工具。关闭后会移除 `enter_worktree` 与 `exit_worktree`，已有检出目录与分支会保留；已在工作树中的 Session 会留在原处，直到 Host 操作移动它。
 
 在显式组合中，将此函数插件挂载到工作树运行时和工具注册表之后。
 

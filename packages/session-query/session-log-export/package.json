@@ -74,7 +74,7 @@
     "@nexcorecode/harness-session-title": "workspace:*",
     "react": "^18.2.0"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-client-locale",

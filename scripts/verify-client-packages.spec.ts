@@ -174,7 +174,7 @@ describe('package modes', () => {
     }))
     expect(found).toHaveLength(2)
     expect(found.join('\n')).toContain('does not use the staticLinked preset')
-    expect(found.join('\n')).toContain('has no dynamic dsh.client row')
+    expect(found.join('\n')).toContain('has no dynamic nexcore.client row')
   })
 
   it('requires every preloaded external to have a parser preload row', () => {
@@ -210,7 +210,7 @@ describe('module requests', () => {
         + ', import shared types only, or call an injected Cordis service')
     const stale = { ...provider, runtimeSourceSpecifiers: {} }
     expect(collectClientPackageViolations(facts([], { declarations: [stale, registry] })))
-      .toContain(provider.manifest + ': dsh.client.external ' + JSON.stringify(specifier)
+      .toContain(provider.manifest + ': nexcore.client.external ' + JSON.stringify(specifier)
         + ' has no runtime import or re-export in production source; remove the stale declaration')
     const other = declaration('other')
     const unrelated = { ...provider, external: [other.name + '/client'] }
@@ -250,7 +250,7 @@ describe('module requests', () => {
     })
     const stale = declaration('stale', { external: ['@nexcorecode/harness-api-gateway/client'] })
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, live, stale] }))).toEqual([
-      stale.manifest + ': dsh.client.external "@nexcorecode/harness-api-gateway/client"'
+      stale.manifest + ': nexcore.client.external "@nexcorecode/harness-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
@@ -274,7 +274,7 @@ describe('module requests', () => {
     expect(collectClientPackageViolations(facts([], {
       declarations: [gateway, stale, live],
     }))).toEqual([
-      stale.manifest + ': dsh.client.external "@nexcorecode/harness-api-gateway/client"'
+      stale.manifest + ': nexcore.client.external "@nexcorecode/harness-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
@@ -293,7 +293,7 @@ describe('module requests', () => {
       },
     }), manifest: 'packages/api/session-controller/package.json' }
     expect(collectClientPackageViolations(facts([], { declarations: [gateway, subject] }))).toEqual([
-      subject.manifest + ': dsh.client.external "@nexcorecode/harness-api-gateway/client"'
+      subject.manifest + ': nexcore.client.external "@nexcorecode/harness-api-gateway/client"'
       + ' has no runtime import or re-export in production source; remove the stale declaration',
     ])
   })
@@ -304,7 +304,7 @@ describe('module requests', () => {
       declarations: [ui],
       platformModules: ['react'],
     }))).toEqual([
-      ui.manifest + ': dsh.client.external repeats baseline module "react"; remove the explicit declaration',
+      ui.manifest + ': nexcore.client.external repeats baseline module "react"; remove the explicit declaration',
     ])
   })
 
@@ -315,8 +315,8 @@ describe('module requests', () => {
     })
     const found = collectClientPackageViolations(facts([], { declarations: [ui] }))
     expect(found).toHaveLength(6)
-    expect(found.join('\n')).toContain('dsh.client.external contains an empty value')
-    expect(found.join('\n')).toContain('dsh.client.inject contains an empty value')
+    expect(found.join('\n')).toContain('nexcore.client.external contains an empty value')
+    expect(found.join('\n')).toContain('nexcore.client.inject contains an empty value')
     expect(found.join('\n')).toContain('names its own row')
     expect(found.join('\n')).toContain('has no supplier')
   })
@@ -336,7 +336,7 @@ describe('module requests', () => {
     }), manifest: 'packages/api/b/package.json' }
     const found = collectClientPackageViolations(facts([], { declarations: [a, b] }))
     expect(found).toHaveLength(1)
-    expect(found[0]).toContain('synchronous dsh.client.external cycle')
+    expect(found[0]).toContain('synchronous nexcore.client.external cycle')
   })
 })
 
@@ -427,12 +427,12 @@ describe('package assets', () => {
     roots.push(root)
     const files: Record<string, unknown> = {
       'packages/g/web/package.json': {
-        name: '@f/web', dsh: { client: { platform: 'web' } }, exports: { './assets/*': './lib/assets/*' },
+        name: '@f/web', nexcore: { client: { platform: 'web' } }, exports: { './assets/*': './lib/assets/*' },
       },
       'packages/g/conditional/package.json': {
         name: '@f/conditional', exports: { './assets/*': { default: './lib/assets/*' } },
       },
-      'packages/g/none/package.json': { name: '@f/none', dsh: { client: { platform: 1 } }, exports: './lib/index.js' },
+      'packages/g/none/package.json': { name: '@f/none', nexcore: { client: { platform: 1 } }, exports: './lib/index.js' },
     }
     for (const [path, value] of Object.entries(files)) {
       mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -475,7 +475,7 @@ describe('package assets', () => {
   ] as const)('rejects the asset export on %s', (_label, fields) => {
     const ui = declaration('ui', { ...fields, assetExport: './lib/assets/*', assetReferences: [art] })
     expect(collectClientPackageViolations(facts([], { declarations: [ui] }))).toEqual([
-      ui.manifest + ': ' + ui.name + ' declares exports["./assets/*"] without a dsh.client row for platform "web";'
+      ui.manifest + ': ' + ui.name + ' declares exports["./assets/*"] without a nexcore.client row for platform "web";'
       + ' only dynamic Web Client packages publish package assets',
     ])
   })
@@ -504,9 +504,9 @@ describe('manifest declarations', () => {
     roots.push(root)
     const files: Record<string, unknown> = {
       'packages/g/a/package.json': {
-        name: '@f/a', dsh: { client: { external: 'react', inject: ['@f/b', 1] } },
+        name: '@f/a', nexcore: { client: { external: 'react', inject: ['@f/b', 1] } },
       },
-      'packages/g/b/package.json': { name: '@f/b', dsh: { client: {} } },
+      'packages/g/b/package.json': { name: '@f/b', nexcore: { client: {} } },
     }
     for (const [path, value] of Object.entries(files)) {
       mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -516,8 +516,8 @@ describe('manifest declarations', () => {
     const result = readClientDeclarations(root)
     expect(result.declarations).toHaveLength(2)
     expect(result.malformed).toEqual([
-      'packages/g/a/package.json: @f/a dsh.client.external must be a string array',
-      'packages/g/a/package.json: @f/a dsh.client.inject must be a string array',
+      'packages/g/a/package.json: @f/a nexcore.client.external must be a string array',
+      'packages/g/a/package.json: @f/a nexcore.client.inject must be a string array',
     ])
   })
 
@@ -544,7 +544,7 @@ describe('manifest declarations', () => {
     const slots = declaration('ui-slots', { dynamic: false })
     const manifest = {
       name: subject.name,
-      dsh: { client: { external: subject.external, inject: subject.inject, platform: 'web' } },
+      nexcore: { client: { external: subject.external, inject: subject.inject, platform: 'web' } },
       dependencies: subject.dependencies,
       peerDependencies: subject.peerDependencies,
       devDependencies: subject.devDependencies,
@@ -560,12 +560,12 @@ describe('manifest declarations', () => {
     }))).toEqual([subject.manifest])
 
     const fixed = JSON.parse(readFileSync(join(root, subject.manifest), 'utf8')) as {
-      dsh: { client: { external: string[]; inject: string[] } }
+      nexcore: { client: { external: string[]; inject: string[] } }
       dependencies?: Record<string, string>
       peerDependencies: Record<string, string>
       devDependencies: Record<string, string>
     }
-    expect(fixed.dsh.client).toMatchObject({
+    expect(fixed.nexcore.client).toMatchObject({
       external: ['@nexcorecode/harness-missing'],
       inject: ['@nexcorecode/harness-agent'],
     })

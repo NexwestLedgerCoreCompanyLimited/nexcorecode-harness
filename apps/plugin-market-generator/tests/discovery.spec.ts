@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PackageFiles } from '../src/files.ts'
 import { readDisplayMetadata } from '../src/metadata.ts'
-import { dshRange, findBundlePackages, isBundle, isPrivate, readManifest, type Manifest } from '../src/packages.ts'
+import { nexcoreRange, findBundlePackages, isBundle, isPrivate, readManifest, type Manifest } from '../src/packages.ts'
 import { parseSources } from '../src/sources.ts'
 
 /** An in-memory tree from relative path → file contents. */
@@ -12,7 +12,7 @@ function tree(contents: Record<string, string | Uint8Array>): PackageFiles {
   })))
 }
 
-const bundle = (name: string, extra: object = {}): string => JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } }, ...extra })
+const bundle = (name: string, extra: object = {}): string => JSON.stringify({ name, version: '1.0.0', nexcore: { bundle: { patch: './cordis.patch.yml' } }, ...extra })
 
 async function readDisplay(files: PackageFiles, manifest: Manifest, inlineBytes = 100) {
   const warnings: string[] = []
@@ -46,11 +46,11 @@ describe('parseSources', () => {
   })
 })
 
-describe('isBundle and dshRange', () => {
+describe('isBundle and nexcoreRange', () => {
   it('accepts only a bundle whose patch is a string or a list of strings', () => {
     expect([
       { patch: 'a.yml' }, { patch: ['a.yml', 'b.yml'] }, { patch: [] }, { patch: [1] }, {}, [], null, 'a.yml',
-    ].map(value => isBundle({ dsh: { bundle: value } }))).toEqual([true, true, true, false, false, false, false, false])
+    ].map(value => isBundle({ nexcore: { bundle: value } }))).toEqual([true, true, true, false, false, false, false, false])
     expect(isBundle(undefined)).toBe(false)
   })
 
@@ -60,34 +60,35 @@ describe('isBundle and dshRange', () => {
   })
 
   it('copies engines.dsh, else joins DSH peer ranges, and refuses ranges installation rejects', () => {
-    expect(dshRange({ engines: { dsh: '>=0.2.0' }, peerDependencies: { '@nexcorecode/harness': '1' } })).toBe('>=0.2.0')
-    expect(dshRange({ peerDependencies: { react: '18', '@nexcorecode/harness-agent': 'workspace:*', '@nexcorecode/harness': '*' } })).toBeUndefined()
+    expect(nexcoreRange({ engines: { nexcore: '>=0.2.0' }, peerDependencies: { '@nexcorecode/harness': '1' } })).toBe('>=0.2.0')
+    expect(nexcoreRange({ engines: { dsh: '>=0.2.0' } })).toBe('>=0.2.0')
+    expect(nexcoreRange({ peerDependencies: { react: '18', '@nexcorecode/harness-agent': 'workspace:*', '@nexcorecode/harness': '*' } })).toBeUndefined()
     // Installation refuses an empty range, any `workspace:` engines.dsh, and a padded workspace peer on every NexCoreCode version.
     for (const manifest of [
-      { peerDependencies: { '@nexcorecode/harness': ' ' } }, { engines: { dsh: '' } }, { engines: { dsh: 'workspace:*' } },
+      { peerDependencies: { '@nexcorecode/harness': ' ' } }, { engines: { nexcore: '' } }, { engines: { nexcore: 'workspace:*' } },
       { peerDependencies: { '@nexcorecode/harness': ' workspace:*' } },
-    ]) expect(dshRange(manifest)).toBeInstanceOf(Error)
-    expect(dshRange({ engines: { dsh: '>1 <1' } })).toEqual(new Error('no DSH version satisfies the DSH range: >1 <1'))
-    expect(dshRange({ engines: { dsh: ' * ' } })).toBeUndefined()
-    expect(dshRange({ engines: { node: '22' }, peerDependencies: [] })).toBeUndefined()
-    expect(dshRange({
+    ]) expect(nexcoreRange(manifest)).toBeInstanceOf(Error)
+    expect(nexcoreRange({ engines: { nexcore: '>1 <1' } })).toEqual(new Error('no NexCoreCode version satisfies the NexCoreCode range: >1 <1'))
+    expect(nexcoreRange({ engines: { nexcore: ' * ' } })).toBeUndefined()
+    expect(nexcoreRange({ engines: { node: '22' }, peerDependencies: [] })).toBeUndefined()
+    expect(nexcoreRange({
       peerDependencies: { '@nexcorecode/harness-a': '^0.2.0 || ^0.3.0', '@nexcorecode/harness-b': '>=0.2.1', '@nexcorecode/harness-c': '>=0.2.1', '@nexcorecode/harness-d': '<1 ||' },
     })).toBe('>=0.2.0 <0.3.0-0 >=0.2.1 || >=0.3.0 <0.4.0-0 >=0.2.1')
     // A hyphen range is expanded before combining, and combinations no version satisfies are dropped.
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '1.0.0 - 2.0.0', '@nexcorecode/harness-x': '>=1.5.0 || <0.5.0' } })).toBe('>=1.0.0-0 <2.0.1-0 >=1.5.0')
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '^0.1.0', '@nexcorecode/harness-x': '^0.2.0' } }))
-      .toEqual(new Error('no DSH version satisfies every DSH peer range: ^0.1.0, ^0.2.0'))
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '^0.2.0-rc.1' } })).toBe('^0.2.0-rc.1')
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '>=0.1.0 || *', '@nexcorecode/harness-x': '^0.2.0 || *' } })).toBeUndefined()
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '<0.1.0', '@nexcorecode/harness-x': '>=0.2.0' } }))
-      .toEqual(new Error('no DSH version satisfies every DSH peer range: <0.1.0, >=0.2.0'))
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '*', '@nexcorecode/harness-x': '>=0' } })).toBeUndefined()
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness-llm': '*', '@nexcorecode/harness-x': '*' } })).toBeUndefined()
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '1.0.0 - 2.0.0', '@nexcorecode/harness-x': '>=1.5.0 || <0.5.0' } })).toBe('>=1.0.0-0 <2.0.1-0 >=1.5.0')
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '^0.1.0', '@nexcorecode/harness-x': '^0.2.0' } }))
+      .toEqual(new Error('no NexCoreCode version satisfies every NexCoreCode peer range: ^0.1.0, ^0.2.0'))
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '^0.2.0-rc.1' } })).toBe('^0.2.0-rc.1')
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '>=0.1.0 || *', '@nexcorecode/harness-x': '^0.2.0 || *' } })).toBeUndefined()
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '<0.1.0', '@nexcorecode/harness-x': '>=0.2.0' } }))
+      .toEqual(new Error('no NexCoreCode version satisfies every NexCoreCode peer range: <0.1.0, >=0.2.0'))
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '*', '@nexcorecode/harness-x': '>=0' } })).toBeUndefined()
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness-llm': '*', '@nexcorecode/harness-x': '*' } })).toBeUndefined()
     const wide = Object.fromEntries(Array.from({ length: 3 }, (_, peer) => [`@nexcorecode/harness-${peer}`, Array.from({ length: 10 }, (_, minor) => `>=0.${minor}.${peer}`).join(' || ')]))
-    expect(dshRange({ peerDependencies: wide })).toEqual(new Error('DSH peer ranges combine into more than 256 alternatives'))
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness-a': 'workspace:>=1' } })).toEqual(new Error('DSH range "workspace:>=1" is not a valid SemVer range'))
-    expect(dshRange({ engines: { dsh: 'not a range' } })).toBeInstanceOf(Error)
-    expect(dshRange({ peerDependencies: { '@nexcorecode/harness': '>=0.2.0', '@nexcorecode/harness-x': 'not a range' } })).toEqual(new Error('DSH range "not a range" is not a valid SemVer range'))
+    expect(nexcoreRange({ peerDependencies: wide })).toEqual(new Error('NexCoreCode peer ranges combine into more than 256 alternatives'))
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness-a': 'workspace:>=1' } })).toEqual(new Error('NexCoreCode range "workspace:>=1" is not a valid SemVer range'))
+    expect(nexcoreRange({ engines: { nexcore: 'not a range' } })).toBeInstanceOf(Error)
+    expect(nexcoreRange({ peerDependencies: { '@nexcorecode/harness': '>=0.2.0', '@nexcorecode/harness-x': 'not a range' } })).toEqual(new Error('NexCoreCode range "not a range" is not a valid SemVer range'))
   })
 })
 

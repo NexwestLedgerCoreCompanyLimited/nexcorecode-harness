@@ -14,13 +14,13 @@ interface Manifest {
   publishConfig: { access: string }
   icon: string
   exports: Record<string, unknown>
-  dsh: { bundle: { patch: string; platforms?: string[] } }
+  nexcore: { bundle: { patch: string; platforms?: string[] } }
   dependencies: Record<string, string>
   optionalDependencies: Record<string, string>
 }
 
 const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as Manifest
-const patches = parseEntryYaml(readFileSync(resolve(root, manifest.dsh.bundle.patch), 'utf8')) as Array<
+const patches = parseEntryYaml(readFileSync(resolve(root, manifest.nexcore.bundle.patch), 'utf8')) as Array<
   { id?: string; disabled?: unknown; insert?: EntryOptions[] }
 >
 const inserted = patches.flatMap(patch => patch.insert ?? [])
@@ -32,7 +32,7 @@ describe('cua-mcp bundle', () => {
     expect(manifest.publishConfig.access).toBe('public')
     expect(manifest.icon).toBe('./icon.svg')
     expect(manifest.exports).toHaveProperty('./locale/*.json')
-    expect(manifest.dsh.bundle).toEqual({ patch: './cordis.patch.yml' })
+    expect(manifest.nexcore.bundle).toEqual({ patch: './cordis.patch.yml' })
     expect(Object.keys(manifest.optionalDependencies)).toEqual(['@nexcorecode/harness-cua-macos', '@nexcorecode/harness-cua-windows'])
     expect(readdirSync(resolve(root, 'locale')).sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'ja.json', 'pt.json', 'ru.json', 'zh.json'])
   })

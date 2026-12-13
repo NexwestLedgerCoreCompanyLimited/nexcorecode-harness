@@ -30,7 +30,7 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "nexcore": {
     "client": {
       "inject": [
         "@nexcorecode/harness-client-locale"

@@ -117,7 +117,7 @@ function generatedHostFixture(mode: 'schema' | 'object'): { root: string; manife
   const manifest = {
     name: '@fixture/generated',
     type: 'module',
-    dsh: { client: {} },
+    nexcore: { client: {} },
     exports: {
       '.': { types: './lib/types/index.d.ts', default: './lib/index.js' },
       './typert': { types: './lib/typert.host.d.ts', default: './lib/typert.host.js' },
@@ -259,14 +259,14 @@ describe('package dependency scope', () => {
     expect(PACKAGE_DEPENDENCY_POLICY.peerRequiredHostExports['@nexcorecode/harness-timeout']).toEqual(['deadline', 'timeoutOf'])
   })
 
-  it('discovers the Client directory, dsh.client declarations, and configured Host packages', () => {
+  it('discovers the Client directory, nexcore.client declarations, and configured Host packages', () => {
     const packages = [
       pkg('@f/static', 'packages/client/static/package.json'),
-      pkg('@f/dynamic-client', 'packages/client/dynamic/package.json', { dsh: { client: {} } }),
-      pkg('@f/dual', 'packages/api/dual/package.json', { dsh: { client: {} } }),
+      pkg('@f/dynamic-client', 'packages/client/dynamic/package.json', { nexcore: { client: {} } }),
+      pkg('@f/dual', 'packages/api/dual/package.json', { nexcore: { client: {} } }),
       pkg('@f/export-only', 'packages/api/export-only/package.json', { exports: { './client': './lib/client.js' } }),
       pkg('@f/forced-client', 'packages/api/forced/package.json'),
-      pkg('@f/excluded', 'packages/api/excluded/package.json', { dsh: { client: {} } }),
+      pkg('@f/excluded', 'packages/api/excluded/package.json', { nexcore: { client: {} } }),
       pkg('@f/host', 'packages/core/host/package.json'),
     ]
 
@@ -289,7 +289,7 @@ describe('package dependency scope', () => {
   it('rejects stale, redundant, overlapping, and unknown configuration', () => {
     const packages = [
       pkg('@f/client', 'packages/client/client/package.json'),
-      pkg('@f/dual', 'packages/api/dual/package.json', { dsh: { client: {} } }),
+      pkg('@f/dual', 'packages/api/dual/package.json', { nexcore: { client: {} } }),
       pkg('@f/host', 'packages/core/host/package.json'),
     ]
     const found = discoverPackageDependencyScope(packages, policy({
@@ -302,7 +302,7 @@ describe('package dependency scope', () => {
       expect.stringContaining('clientFaceInclude redundantly names automatically discovered package @f/dual'),
       expect.stringContaining('@f/host appears in both clientFaceInclude and clientFaceExclude'),
       expect.stringContaining('clientFaceExclude cannot exempt packages/client package @f/client'),
-      expect.stringContaining('clientFaceExclude names @f/host, which declares no dsh.client entry'),
+      expect.stringContaining('clientFaceExclude names @f/host, which declares no nexcore.client entry'),
       expect.stringContaining('hostPackages redundantly names Client-faced package @f/dual'),
       expect.stringContaining('clientFaceInclude names unknown package @f/missing'),
     ]))
@@ -373,7 +373,7 @@ describe('experimental packages and Host build entries', () => {
       'packages/client/ui-probe/package.json': { name: '@nexcorecode/harness-client-ui-probe', ...CORDIS_PEER },
       'packages/experimental/client-ui-probe/package.json': {
         name: '@nexcorecode/harness-experimental-client-ui-probe',
-        dsh: { client: {} },
+        nexcore: { client: {} },
         peerDependencies: { [CORDIS]: 'workspace:~', '@nexcorecode/harness-client-ui-probe': 'workspace:*' },
         devDependencies: { [CORDIS]: 'workspace:~', '@nexcorecode/harness-client-ui-probe': 'workspace:*' },
       },
@@ -412,7 +412,7 @@ describe('experimental packages and Host build entries', () => {
     const root = writeWorkspace({
       'packages/g/inspect/package.json': {
         name: '@nexcorecode/harness-inspect-probe',
-        dsh: { client: {} },
+        nexcore: { client: {} },
         dependencies: { ws: '^8.0.0' },
         ...CORDIS_PEER,
       },
@@ -722,7 +722,7 @@ describe('face-aware source classification', () => {
       const root = writeWorkspace({
         'packages/client/ui-probe/package.json': {
           name: '@nexcorecode/harness-client-ui-probe',
-          dsh: { client: { platform: 'web' } },
+          nexcore: { client: { platform: 'web' } },
           exports: {
             '.': { types: './lib/types/index.d.ts', default: './lib/index.js' },
             './client': { types: './lib/types/client/index.d.ts', default: './lib/client.js' },
@@ -760,7 +760,7 @@ describe('face-aware source classification', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-package-faces-'))
     roots.push(root)
     const subject = pkg('@f/dual', 'packages/g/dual/package.json', {
-      dsh: { client: { inject: ['@f/injected'] } },
+      nexcore: { client: { inject: ['@f/injected'] } },
     })
     const files = {
       'packages/g/dual/src/index.ts': [

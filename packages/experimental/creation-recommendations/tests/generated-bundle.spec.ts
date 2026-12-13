@@ -84,7 +84,7 @@ it('checks explicit, default and legacy subpath entries and refuses source files
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
   const name = '@dsh-local/view-entries'
   await writeBundle(directory, name)
-  const base = { name, version: '1.0.0', dsh: { bundle: { patch: './cordis.patch.yml' } } }
+  const base = { name, version: '1.0.0', nexcore: { bundle: { patch: './cordis.patch.yml' } } }
   for (const main of ['./index.js', undefined]) {
     await writeFile(join(directory, 'package.json'), JSON.stringify({ ...base, main }))
     await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
@@ -104,7 +104,7 @@ it('requires a built ./client export when the package declares a client entry', 
   onTestFinished(() => rm(directory, { recursive: true, force: true }))
   const name = '@dsh-local/view-client'
   await writeBundle(directory, name)
-  const manifest = { name, version: '1.0.0', main: './index.js', dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web' } } }
+  const manifest = { name, version: '1.0.0', main: './index.js', nexcore: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web' } } }
   await mkdir(join(directory, 'folder.js'))
   for (const exports of [undefined, { '.': './index.js' }, { '.': './index.js', './client': './client.ts' },
     { '.': './index.js', './client': './lib/client.js' }, { '.': './index.js', './client': './folder.js' }]) {
@@ -115,6 +115,19 @@ it('requires a built ./client export when the package declares a client entry', 
   await writeFile(join(directory, 'lib', 'client.js'), 'export function apply() {}\n')
   await writeFile(join(directory, 'package.json'), JSON.stringify({ ...manifest, exports: { '.': './index.js', './client': './lib/client.js' } }))
   await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
-  await writeFile(join(directory, 'package.json'), JSON.stringify({ ...manifest, dsh: { ...manifest.dsh, client: 'web' } }))
+  await writeFile(join(directory, 'package.json'), JSON.stringify({ ...manifest, nexcore: { ...manifest.nexcore, client: 'web' } }))
   await expect(validateGeneratedBundle(directory, name)).rejects.toThrow()
+})
+
+it('accepts the legacy dsh.bundle declaration and rejects a manifest that declares neither key', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'dsh-created-legacy-'))
+  onTestFinished(() => rm(directory, { recursive: true, force: true }))
+  const name = '@dsh-local/view-legacy'
+  await writeBundle(directory, name)
+  const manifest = join(directory, 'package.json')
+  const fields = { name, version: '1.0.0', type: 'module', main: './index.js' }
+  await writeFile(manifest, JSON.stringify({ ...fields, dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+  await expect(validateGeneratedBundle(directory, name)).resolves.toBeUndefined()
+  await writeFile(manifest, JSON.stringify(fields))
+  await expect(validateGeneratedBundle(directory, name)).rejects.toThrow('must declare nexcore.bundle')
 })

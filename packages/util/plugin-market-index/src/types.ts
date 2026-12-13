@@ -60,7 +60,9 @@ export type MarketSource =
 
 /** Runtime requirements of one version. */
 export interface MarketEngines {
-  /** SemVer range of NexCoreCode versions the version runs on; absent means any NexCoreCode version. */
+  /** SemVer range of NexCoreCode versions the version runs on; absent, with `dsh` also absent, means any NexCoreCode version. */
+  readonly nexcore?: string
+  /** Legacy name of `nexcore`, read only when `nexcore` is absent. */
   readonly dsh?: string
 }
 

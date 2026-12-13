@@ -30,7 +30,10 @@ export interface IncompatiblePlugin {
   name: string
   version: string
   runtimeVersion: string
-  /** Only the requirements the running version does not satisfy, keyed `engines.dsh` or by NexCoreCode peer package name. */
+  /**
+   * Only the requirements the running version does not satisfy, keyed `engines.nexcore` (legacy `engines.dsh`) or by
+   * NexCoreCode peer package name.
+   */
   requirements: Record<string, string>
 }
 
@@ -289,11 +292,11 @@ export interface PluginVersion {
   readonly prerelease: boolean
   /** The registry's deprecation message, when the version is deprecated. */
   readonly deprecated?: string
-  /** Whether the version declares a `dsh.bundle`; a version that does not cannot replace a bundle. */
+  /** Whether the version declares a `nexcore.bundle` (legacy `dsh.bundle`); a version that does not cannot replace a bundle. */
   readonly bundle: boolean
   /**
-   * Present when the version's `engines.dsh` or NexCoreCode peers reject the running NexCoreCode version without an
-   * exemption for the exact pair.
+   * Present when the version's `engines.nexcore` (legacy `engines.dsh`) or NexCoreCode peers reject the running
+   * NexCoreCode version without an exemption for the exact pair.
    */
   readonly incompatible?: IncompatiblePlugin
 }

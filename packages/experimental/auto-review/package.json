@@ -86,7 +86,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "dsh": {
+  "nexcore": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

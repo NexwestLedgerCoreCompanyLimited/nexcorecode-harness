@@ -43,7 +43,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "nexcore": {
     "client": {
       "platform": "web",
       "external": ["@nexcorecode/harness-client-script-realm/client"]

@@ -1,6 +1,6 @@
 {
   "name": "@nexcorecode/harness-package-manifest",
-  "description": "Shared type declarations for package.json.dsh configuration fields",
+  "description": "Shared type declarations for package.json.nexcore configuration fields",
   "version": "0.2.2-rc.5",
   "publishConfig": {
     "access": "public"

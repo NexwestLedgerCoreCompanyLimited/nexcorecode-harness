@@ -967,7 +967,7 @@ describe('PluginManagerPage', () => {
 
   it('keeps a selected bundle running when only its metadata carries a diagnostic', () => {
     const name = 'dsh-better-sidebar'
-    const error = 'dsh.bundle.listedByDefault must be a boolean'
+    const error = 'nexcore.bundle.listedByDefault must be a boolean'
     renderTab({ packages: [pkg({ meta: { error }, rows: [row()] })] })
     const card = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement
     expect(card.getAttribute('data-plugin-status')).toBe('running')
