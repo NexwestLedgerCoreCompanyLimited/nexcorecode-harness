@@ -1541,7 +1541,7 @@ function configureDualRuntimeClient(root: string, splitProjects: boolean): void 
     nexcore?: { client?: object }
     exports: Record<string, unknown>
   }
-  manifest.dsh = { client: {} }
+  manifest.nexcore = { client: {} }
   manifest.exports['./client'] = {
     types: './lib/types/client.d.ts',
     default: './lib/client.js',
