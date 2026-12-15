@@ -16,7 +16,7 @@ describe('ui-assistants host', () => {
       const { [field]: _dropped, ...rest } = record
       expect(() => Config({ roster: [rest] })).toThrow()
     }
-    expect(() => Config({ roster: [{ ...record, color: 'purple' }] })).toThrow()
+    expect(() => Config({ roster: [{ ...record, color: 'purple' }] } as never)).toThrow()
   })
 
   it('loads as an inert Loader entry that only declares its synced Config', async () => {
