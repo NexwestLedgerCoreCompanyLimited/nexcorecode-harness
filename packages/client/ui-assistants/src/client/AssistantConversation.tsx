@@ -3,6 +3,7 @@
  * only, with the New Session hero until the first message lands.
  */
 import type { ReactNode } from 'react'
+import { conversationPhase } from '@nexcorecode/harness-client-ui-conversation/client'
 import type { ConversationViewsProps } from '@nexcorecode/harness-client-ui-conversation/client'
 import type { PropsRenderFactories, PropsRuntime } from '@nexcorecode/harness-client-ui-slots'
 import type {} from './slots.ts'
@@ -29,11 +30,10 @@ export function AssistantConversation({
   sessionId, useSession, useConversation, useSessions, renderFactorySlot, headline, onWorkspaceSelected,
 }: AssistantConversationProps): ReactNode {
   const session = useSession(value => value)
-  const conversation = useConversation(value => value)
-  const active = conversation.activeTargets.size > 0 || (!session.blank && !session.awaitingFirstTurn) || session.running
+  const blank = conversationPhase(session, useConversation(value => value)) === 'blank'
   const blankSummary = useSessions(state => state.byId[sessionId]?.blank)
-  const settling = !active && !session.promptAttempted && session.openState === 'loading' && blankSummary !== true
-  const hero = !active && !session.promptAttempted && (session.openState === 'open' || blankSummary === true)
+  const settling = blank && session.openState === 'loading' && blankSummary !== true
+  const hero = blank && (session.openState === 'open' || blankSummary === true)
   const phase = settling ? 'settling' : hero ? 'hero' : 'active'
   return (
     <div className={css.conversation} data-assistant-conversation={sessionId}>
