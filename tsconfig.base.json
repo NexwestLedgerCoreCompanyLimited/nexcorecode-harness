@@ -373,6 +373,8 @@
       "@nexcorecode/harness-client-ui-jobs/client": ["./packages/client/ui-jobs/src/client/index.ts"],
       "@nexcorecode/harness-client-ui-schedule": ["./packages/client/ui-schedule/src"],
       "@nexcorecode/harness-client-ui-schedule/client": ["./packages/client/ui-schedule/src/client/index.ts"],
+      "@nexcorecode/harness-client-ui-assistants": ["./packages/client/ui-assistants/src"],
+      "@nexcorecode/harness-client-ui-assistants/client": ["./packages/client/ui-assistants/src/client/index.ts"],
       "@nexcorecode/harness-client-ui-session-panel": ["./packages/client/ui-session-panel/src"],
       "@nexcorecode/harness-client-ui-session-panel/client": ["./packages/client/ui-session-panel/src/client/index.ts"],
       "@nexcorecode/harness-client-ui-plan": ["./packages/client/ui-plan/src"],

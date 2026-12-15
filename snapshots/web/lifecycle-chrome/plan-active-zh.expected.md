@@ -2,6 +2,10 @@
 - button "收起侧边栏"
 - button "新建会话": 新会话
 - navigation "全局面板":
+  - button "代码"
+  - button "从侧边栏取消固定代码"
+  - button "助手"
+  - button "从侧边栏取消固定助手"
   - button "插件"
   - button "自动化任务"
   - button "从侧边栏取消固定自动化任务"

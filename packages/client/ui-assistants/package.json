@@ -1,0 +1,93 @@
+{
+  "name": "@nexcorecode/harness-client-ui-assistants",
+  "description": "Assistants page: named assistants with their own role, conversation, and status, beside Code",
+  "version": "0.2.2-rc.5",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "directory": "packages/client/ui-assistants"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "nexcore": {
+    "client": {
+      "inject": [
+        "@nexcorecode/harness-api-remote-access",
+        "@nexcorecode/harness-api-remotes",
+        "@nexcorecode/harness-api-session-controller",
+        "@nexcorecode/harness-api-workspace-controller",
+        "@nexcorecode/harness-client-locale",
+        "@nexcorecode/harness-client-ui-conversation",
+        "@nexcorecode/harness-client-ui-layout",
+        "@nexcorecode/harness-client-ui-renderer",
+        "@nexcorecode/harness-client-ui-session-status",
+        "@nexcorecode/harness-client-ui-sidebar",
+        "@nexcorecode/harness-client-ui-workspace",
+        "@nexcorecode/harness-client-ui-primitives"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@nexcorecode/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@nexcorecode/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@nexcorecode/cordis": "workspace:~",
+    "@nexcorecode/harness-api-remote-access": "workspace:*",
+    "@nexcorecode/harness-api-remotes": "workspace:*",
+    "@nexcorecode/harness-api-session-controller": "workspace:*",
+    "@nexcorecode/harness-api-workspace-controller": "workspace:*",
+    "@nexcorecode/harness-brand": "workspace:*",
+    "@nexcorecode/harness-client-config": "workspace:*",
+    "@nexcorecode/harness-client-locale": "workspace:*",
+    "@nexcorecode/harness-client-test-runtime": "workspace:*",
+    "@nexcorecode/harness-client-ui-conversation": "workspace:*",
+    "@nexcorecode/harness-client-ui-layout": "workspace:*",
+    "@nexcorecode/harness-client-ui-primitives": "workspace:*",
+    "@nexcorecode/harness-client-ui-renderer": "workspace:*",
+    "@nexcorecode/harness-client-ui-session-status": "workspace:*",
+    "@nexcorecode/harness-client-ui-sidebar": "workspace:*",
+    "@nexcorecode/harness-client-ui-slots": "workspace:*",
+    "@nexcorecode/harness-client-ui-workspace": "workspace:*",
+    "@nexcorecode/harness-session": "workspace:*",
+    "@nexcorecode/harness-settings": "workspace:*",
+    "@nexcorecode/harness-util-crypto": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

@@ -2,6 +2,10 @@
 - button "Collapse sidebar"
 - button "New session": New Session
 - navigation "Global panels":
+  - button "Code"
+  - button "Unpin Code from sidebar"
+  - button "Assistants"
+  - button "Unpin Assistants from sidebar"
   - button "Plugins"
   - button "Automation tasks"
   - button "Unpin Automation tasks from sidebar"
