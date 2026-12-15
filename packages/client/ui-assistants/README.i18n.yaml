@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-assistants/README.md
+/:
+  en: d1fde323a32fca64
+  zh: 053299198e30b56b
+/nexcorecode-harness-client-ui-assistants:
+  en: 1b0fc6792687d4ba
+  zh: 4dcb7d984cc99aef
+/nexcorecode-harness-client-ui-assistants/summary:
+  en: eab593f3a30cb50d
+  zh: 9a80b547d3de3e2e
+/nexcorecode-harness-client-ui-assistants/table-of-contents:
+  en: 76368b6b1da79c80
+  zh: 20d3097b9bcc8b72
+/nexcorecode-harness-client-ui-assistants/use-this-package:
+  en: 580c442ed3363446
+  zh: 83a9b451eb2cbba1
+/nexcorecode-harness-client-ui-assistants/understand-the-implementation:
+  en: b92e4b1aaf5d6a5b
+  zh: ab8adc5521877138
+/nexcorecode-harness-client-ui-assistants/model-experience:
+  en: 442b38c5c4cc6ed6
+  zh: 6588ebe5ee75f34f
+/nexcorecode-harness-client-ui-assistants/model-experience/kv-cache-effect:
+  en: 89eeb938ce680059
+  zh: 7cec399c3cdfc8b0
+/nexcorecode-harness-client-ui-assistants/known-limitations-and-deferred-work:
+  en: 6366698decff48b1
+  zh: 2ad3911aaac890ea
+/nexcorecode-harness-client-ui-assistants/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

@@ -5413,6 +5413,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@nexcorecode/harness-client-ui-agent-preset` | — | [`packages/client/ui-agent-preset/src/index.ts`](../packages/client/ui-agent-preset/src/index.ts) |
 | `@nexcorecode/harness-client-ui-agent-team` | — | [`packages/client/ui-agent-team/src/index.ts`](../packages/client/ui-agent-team/src/index.ts) |
 | `@nexcorecode/harness-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
+| `@nexcorecode/harness-client-ui-assistants` | — | [`packages/client/ui-assistants/src/index.ts`](../packages/client/ui-assistants/src/index.ts) |
 | `@nexcorecode/harness-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
 | `@nexcorecode/harness-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
 | `@nexcorecode/harness-client-ui-chat` | — | [`packages/client/ui-chat/src/index.ts`](../packages/client/ui-chat/src/index.ts) |

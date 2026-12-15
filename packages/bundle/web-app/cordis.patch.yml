@@ -446,6 +446,11 @@
     - id: ui-schedule
       name: '@nexcorecode/harness-client-ui-schedule'
 
+    # Assistants page: named assistants, each with its own role, Session, and
+    # status, and the Code and Assistants rows above the Sidebar's pages.
+    - id: ui-assistants
+      name: '@nexcorecode/harness-client-ui-assistants'
+
     # Session panel: the header toggle and the floating panel over the main
     # Conversation body, with the Environment section other plugins extend.
     - id: ui-session-panel

@@ -80,6 +80,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@nexcorecode/harness-client-ui-agent-preset` | no | Agent-preset surfaces: the default for later sessions, this session's seat, and the composition editor |
 | `@nexcorecode/harness-client-ui-agent-team` | no | Web shared task board for a subagent tree |
 | `@nexcorecode/harness-client-ui-approval` | no | Approval composer takeover over the scoped Remote Event waterfall |
+| `@nexcorecode/harness-client-ui-assistants` | no | Assistants page: named assistants with their own role, conversation, and status, beside Code |
 | `@nexcorecode/harness-client-ui-attachment` | no | Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots |
 | `@nexcorecode/harness-client-ui-brand-official` | no | Official NexCoreCode sidebar brand artwork |
 | `@nexcorecode/harness-client-ui-chat` | no | Chat Conversation target, node definitions, renderers, and details surface |

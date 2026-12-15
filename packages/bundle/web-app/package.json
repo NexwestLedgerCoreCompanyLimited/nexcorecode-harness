@@ -83,6 +83,7 @@
     "@nexcorecode/harness-client-ui-agent-preset": "workspace:*",
     "@nexcorecode/harness-client-ui-agent-team": "workspace:*",
     "@nexcorecode/harness-client-ui-approval": "workspace:*",
+    "@nexcorecode/harness-client-ui-assistants": "workspace:*",
     "@nexcorecode/harness-client-ui-attachment": "workspace:*",
     "@nexcorecode/harness-client-ui-brand-official": "workspace:*",
     "@nexcorecode/harness-client-ui-chat": "workspace:*",
