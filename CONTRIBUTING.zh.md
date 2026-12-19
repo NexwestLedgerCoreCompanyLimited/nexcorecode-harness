@@ -2,22 +2,28 @@
 
 [English](CONTRIBUTING.md) | 中文
 
-感谢你愿意为 DeepSeek Harness 作出贡献！
+感谢你关注 NexCoreCode Harness（`nexcore`）。
 
-我们深信开源社区的力量，这份信念从项目最初就塑造着 DeepSeek Harness。
+NexCoreCode Harness 目前处于开发者预览阶段，仍在积极迭代。参与贡献前请先阅读[安全说明](SAFETY.zh.md)、[许可说明](LICENSING.md)和[商标政策](TRADEMARKS.md)。
 
-DeepSeek Harness 仍处于早期阶段，并在积极开发中。很抱歉，我们目前无法接受外部 PR（Pull Request）。不过，贡献代码远非帮助本仓库建设的唯一途径。你还可以通过许多其他方式参与进来：
+## 参与方式
 
-- 在 GitHub Discussions 中发现并报告问题或 bug：
-  - 为你希望引起团队关注的讨论投票。我们的团队规模很小，可能无法回复每个帖子，但我们会持续关注，并在分配资源时将这些讨论纳入考虑。
-- 为生态系统作出贡献：
-  - 创建令你感兴趣的插件，并分享给其他人：
-    - 为你的 GitHub 项目添加 `dsh-plugin` 话题，让其他人更容易找到你的插件。
-  - 撰写有关 DeepSeek Harness 的博客文章和操作指南。
-  - 回答问题并帮助其他社区成员。
+- **报告缺陷与提出需求**：使用 [GitHub Issues](https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness/issues) 及仓库内置的 Issue 模板。若发现安全漏洞，请勿提交公开 Issue，请遵循 [SECURITY.md](SECURITY.md)。
+- **提问与交流想法**：前往 [GitHub Discussions](https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness/discussions)。
+- **构建插件与 Pack**：按已发布的 manifest 与接口格式编写插件或 Pack。第三方 Pack 的许可说明见 [LICENSING.md](LICENSING.md#pack-sdk-and-third-party-packs)。
+- **提交文档修正与代码改动**：请按下方许可条款提交。
 
-DeepSeek Harness 的设计支持深度定制。我们并不认为官方仓库中的包天然就比社区开发的包更重要。你可以将本仓库看作一种理念、一份官方示例以及一处灵感来源，而不是我们要求社区遵循的方向。
+## 许可与贡献者协议
 
-我们已经看到社区中涌现出令人期待的项目，也希望生态系统继续沿着自己的方向发展。
+本仓库包含多种许可证下的代码（详见 [LICENSING.md](LICENSING.md)）：
 
-探索未至之境。
+- **MIT 许可文件**（源自 DeepSeek Harness 的代码及其后续改动）：按 [MIT License](LICENSE) 接受贡献。
+- **NexCoreCode 许可文件**（`LicenseRef-NexCoreCode-1.1`）：外部贡献需要与 Nexwest Ledger Core Company Limited 签署贡献者许可协议（CLA），该协议目前尚未提供，因此暂不接受修改这些文件的外部 PR。
+
+## 开发流程
+
+仓库约定、命令与验证门禁见 [docs/development.zh.md](docs/development.zh.md) 与 [AGENTS.md](AGENTS.md)。
+
+1. 使用 Node.js 24.9+ 以及 `package.json` 固定的 `pnpm` 版本运行命令。
+2. 修改成对的双语文档（`.md`、`.zh.md`、`.i18n.yaml`）时同步更新另一语言，并运行 `pnpm run verify-translation-pairing`。
+3. 在所有项目交流空间遵守[行为准则](CODE_OF_CONDUCT.md)。

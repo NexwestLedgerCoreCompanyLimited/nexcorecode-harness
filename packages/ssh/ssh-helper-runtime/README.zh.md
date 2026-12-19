@@ -39,8 +39,9 @@ pnpm exec tsx scripts/build-exe-for-ssh-helper.ts
 |---|---|---|
 | `node24-linux-x64` | `linux-x64` | glibc 2.28 |
 | `node24-linux-arm64` | `linux-arm64` | glibc 2.28 |
-| `node24-macos-x64` | `macos-x64` | macOS 14 部署目标 |
 | `node24-macos-arm64` | `macos-arm64` | macOS 14 部署目标 |
+
+不构建 macOS x64：Node.js 单可执行文件应用不支持 x64 macOS（[nodejs/node#63181](https://github.com/nodejs/node/issues/63181)），而 helper 可执行文件使用 `pkg --sea` 打包。
 
 产物位于 `dist-exe/ssh-helper/`。每个 `dsh-ssh-helper-<version>-<platform>-<arch>.tar.gz` 都有配套的 `.sha256` 文件。压缩包包含 `dsh-ssh-helper`、`native/system/`、许可证和 `manifest.json`，macOS 还包含 `dsh-ssh-helper-spawn-helper`。清单记录源码提交、源码树是否存在未提交修改、内嵌 Node 版本、协议，以及每个产物文件的摘要和权限。
 
@@ -52,7 +53,7 @@ pnpm exec tsx scripts/build-exe-for-ssh-helper.ts
 
 [OpenSSH 验证器](../../../scripts/verify-ssh-helper-ssh.ts) 接受 Linux `--archive`。它创建未安装 Node 的临时 glibc 2.28 SSH 服务器，仅挂载发行包和一次性公钥，并验证生产连接。这个可移植性测试不声明内核隔离能力，该检查由原生主机测试负责。测试身份、主机密钥、端口和工作区均由本次运行独占。
 
-普通 PR 和 master CI 运行源码及构建脚本检查，不构建 SSH 可执行文件。修改 helper 启动、原生依赖或打包逻辑时，应在合并前手动运行[原生工作流](../../../.github/workflows/build-exe-for-ssh-helper.yml)；它支持指定目标，默认构建全部四个平台。`CI master` 也提供手动 `ssh-helper` 测试入口。[Release (SSH helper)](../../../.github/workflows/publish-ssh-helper.yml) 默认为 `publish=false`：从选定 ref 构建四个平台，并校验干净源码构建提供的同一提交完整验证证据。设置 `publish=true` 时，必须选择匹配的 `dsh-v<version>` 标签，工作流将已测试的压缩包及 `SHA256SUMS` 附加到对应 GitHub Release；Release 不存在时创建草稿。发布前仍须通过原生运行验证。仅检查部署目标不能证明已在最低 macOS 版本上运行。
+普通 PR 和 master CI 运行源码及构建脚本检查，不构建 SSH 可执行文件。修改 helper 启动、原生依赖或打包逻辑时，应在合并前手动运行[原生工作流](../../../.github/workflows/build-exe-for-ssh-helper.yml)；它支持指定目标，默认构建全部三个平台。`CI master` 也提供手动 `ssh-helper` 测试入口。[Release (SSH helper)](../../../.github/workflows/publish-ssh-helper.yml) 默认为 `publish=false`：从选定 ref 构建三个平台，并校验干净源码构建提供的同一提交完整验证证据。设置 `publish=true` 时，必须选择匹配的 `dsh-v<version>` 标签，工作流将已测试的压缩包及 `SHA256SUMS` 附加到对应 GitHub Release；Release 不存在时创建草稿。发布前仍须通过原生运行验证。仅检查部署目标不能证明已在最低 macOS 版本上运行。
 
 -----
 

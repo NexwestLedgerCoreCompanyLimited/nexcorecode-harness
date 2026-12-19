@@ -39,8 +39,9 @@ The builder requires Node 24, a C/C++ compiler and the development headers from 
 |---|---|---|
 | `node24-linux-x64` | `linux-x64` | glibc 2.28 |
 | `node24-linux-arm64` | `linux-arm64` | glibc 2.28 |
-| `node24-macos-x64` | `macos-x64` | macOS 14 deployment target |
 | `node24-macos-arm64` | `macos-arm64` | macOS 14 deployment target |
+
+macOS x64 is not built: Node.js single-executable applications do not support x64 macOS ([nodejs/node#63181](https://github.com/nodejs/node/issues/63181)), and the helper executable is packaged with `pkg --sea`.
 
 Outputs live under `dist-exe/ssh-helper/`. Each `dsh-ssh-helper-<version>-<platform>-<arch>.tar.gz` has a companion `.sha256` file. The archive contains `dsh-ssh-helper`, `native/system/`, licenses and `manifest.json`; macOS also includes `dsh-ssh-helper-spawn-helper`. The manifest records the source commit, whether the source tree was dirty, embedded Node version, protocol and every payload file’s digest and permissions.
 
@@ -52,7 +53,7 @@ The [artifact verifier](../../../scripts/verify-ssh-helper-artifact.ts) accepts 
 
 The [OpenSSH verifier](../../../scripts/verify-ssh-helper-ssh.ts) accepts a Linux `--archive`. It creates a temporary glibc 2.28 SSH server with no Node installation, mounts only the release and a disposable public key, and exercises the production connection. Its portability lane makes no kernel-confinement claim; the native host lane owns that check. Test identities, host keys, ports and workspaces are private to the run.
 
-Ordinary PR and master CI run source and build-script checks without building SSH executables. For changes to helper startup, native dependencies or packaging, manually run the [native workflow](../../../.github/workflows/build-exe-for-ssh-helper.yml) before merging; it accepts selected targets and defaults to all four. `CI master` also exposes the manual `ssh-helper` suite. [Release (SSH helper)](../../../.github/workflows/publish-ssh-helper.yml) defaults to `publish=false`: it builds all four targets from the selected ref and validates complete same-commit evidence from clean builds. With `publish=true`, it requires the matching `dsh-v<version>` tag and attaches the tested archives and `SHA256SUMS` to that GitHub release; a missing release is created as a draft. Native validation remains mandatory before publication. Deployment-target inspection alone does not establish execution on the oldest macOS version.
+Ordinary PR and master CI run source and build-script checks without building SSH executables. For changes to helper startup, native dependencies or packaging, manually run the [native workflow](../../../.github/workflows/build-exe-for-ssh-helper.yml) before merging; it accepts selected targets and defaults to all three. `CI master` also exposes the manual `ssh-helper` suite. [Release (SSH helper)](../../../.github/workflows/publish-ssh-helper.yml) defaults to `publish=false`: it builds all three targets from the selected ref and validates complete same-commit evidence from clean builds. With `publish=true`, it requires the matching `dsh-v<version>` tag and attaches the tested archives and `SHA256SUMS` to that GitHub release; a missing release is created as a draft. Native validation remains mandatory before publication. Deployment-target inspection alone does not establish execution on the oldest macOS version.
 
 -----
 

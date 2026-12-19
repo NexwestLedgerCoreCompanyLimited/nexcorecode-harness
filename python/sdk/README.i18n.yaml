@@ -2,27 +2,27 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk/README.md
-/deepseek-harness-python-sdk:
-  en: eb259506c37a505d
-  zh: 56b1d2790ed223e6
-/deepseek-harness-python-sdk/optional-office-operations:
+/nexcorecode-harness-python-sdk:
+  en: c61d49d9308c00ab
+  zh: 51e1fa431b76b520
+/nexcorecode-harness-python-sdk/optional-office-operations:
   en: 3eaa7e5e5653d958
   zh: 50f3240509f1eaaa
-/deepseek-harness-python-sdk/start-a-runtime:
+/nexcorecode-harness-python-sdk/start-a-runtime:
   en: 4cbe4f12b563c491
   zh: d5e08383442f7474
-/deepseek-harness-python-sdk/run-text-and-commands:
+/nexcorecode-harness-python-sdk/run-text-and-commands:
   en: 5fce1958b5b68896
   zh: e84776f1bee83fc1
-/deepseek-harness-python-sdk/client-approvals:
+/nexcorecode-harness-python-sdk/client-approvals:
   en: 8fb3d7913a279d3c
   zh: e4ae65855c881585
-/deepseek-harness-python-sdk/customize-plugins:
+/nexcorecode-harness-python-sdk/customize-plugins:
   en: df9352fbcf33ca0f
   zh: d1568bac6f9c3efc
-/deepseek-harness-python-sdk/native-user-questions:
+/nexcorecode-harness-python-sdk/native-user-questions:
   en: 9e3d72aca0e6386a
   zh: 0fd40a6834780d8a
-/deepseek-harness-python-sdk/results-and-notifications:
+/nexcorecode-harness-python-sdk/results-and-notifications:
   en: 26dcdc193e82adb5
   zh: 5d4075ff9859b0ce

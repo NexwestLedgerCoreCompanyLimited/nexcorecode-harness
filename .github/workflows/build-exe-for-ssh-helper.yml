@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       targets:
-        description: Comma-separated native Node 24 targets; empty builds all four.
+        description: Comma-separated native Node 24 targets; empty builds all three.
         type: string
         default: ''
       release:
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       targets:
-        description: Linux/macOS x64/arm64 pkg targets; empty builds all four.
+        description: Linux x64/arm64 and macOS arm64 pkg targets; empty builds all three.
         type: string
         default: ''
 
@@ -43,10 +43,10 @@ jobs:
           node --input-type=module <<'JS'
           import { appendFileSync } from 'node:fs';
           const runners = {
+            // macOS x64 is absent: Node.js SEA does not support x64 macOS (nodejs/node#63181).
             'node24-linux-x64': 'ubuntu-24.04',
             'node24-linux-arm64': 'ubuntu-24.04-arm',
             'node24-macos-arm64': 'macos-latest',
-            'node24-macos-x64': 'macos-15-intel',
           };
           const raw = process.env.REQUESTED_TARGETS;
           const targets = raw ? raw.split(',').map(value => value.trim()) : Object.keys(runners);

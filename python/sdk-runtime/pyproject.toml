@@ -9,13 +9,13 @@ description = "Bundled nexcore CLI runtime for the NexCoreCode Harness Python SD
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "DeepSeek" }]
+authors = [{ name = "Nexwest Ledger Core Company Limited" }]
 
 [project.urls]
-Homepage = "https://github.com/deepseek-ai/deepseek-harness"
-Documentation = "https://github.com/deepseek-ai/deepseek-harness/blob/master/python/sdk-runtime/README.md"
-Issues = "https://github.com/deepseek-ai/deepseek-harness/issues"
-Source = "https://github.com/deepseek-ai/deepseek-harness"
+Homepage = "https://nexcorecode.nexwlab.dev"
+Documentation = "https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness/blob/master/python/sdk-runtime/README.md"
+Issues = "https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness/issues"
+Source = "https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness"
 
 [project.scripts]
 nexcore = "nexcorecode_harness_runtime:main"

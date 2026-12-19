@@ -167,7 +167,7 @@ describe('Python runtime executable builder CLI', () => {
     expect(result.stdout).not.toMatch(/pnpm\.cmd/i)
   })
 
-  it('accepts the macOS x64 pkg target', () => {
+  it('rejects the macOS x64 pkg target because Node SEA does not support x64 macOS', () => {
     const result = run(
       { npm_execpath: 'C:\\tools\\pnpm.cjs' },
       '--skip-build',
@@ -175,13 +175,10 @@ describe('Python runtime executable builder CLI', () => {
       '--targets=node24-macos-x64',
     )
 
-    expect(result.status).toBe(0)
-    expect(result.stdout).toContain('exec pkg')
-    expect(result.stdout).toContain('--sea --compress Brotli --targets node24-macos-x64')
-    expect(result.stdout).toContain('keep only node-pty prebuilds darwin-x64')
-    expect(result.stdout).toContain(`lock optional resource downloads in ${join(root, 'dist-exe', 'macos-x64')}`)
-    expect(result.stdout).not.toContain('office-skills')
-    expect(result.stdout).toContain(join(root, 'dist-exe', 'macos-x64'))
+    expect(result.status).not.toBe(0)
+    expect(result.stderr).toContain('single-executable applications do not support x64 macOS')
+    expect(result.stderr).toContain('nodejs/node/issues/62893')
+    expect(result.stdout).toBe('')
   })
 
   it('rejects a Windows arm64 product before any build step', () => {

@@ -131,6 +131,12 @@ class Target {
     if (platform === 'win' && arch !== 'x64') {
       throw new Error(`build-exe-for-python-sdk: target ${JSON.stringify(spec)}: Windows supports x64 only.`)
     }
+    if (platform === 'macos' && arch === 'x64') {
+      throw new Error(
+        `build-exe-for-python-sdk: target ${JSON.stringify(spec)} is not supported: Node.js single-executable `
+        + 'applications do not support x64 macOS (https://github.com/nodejs/node/issues/62893).',
+      )
+    }
     return new Target(nodeRange, platform, arch)
   }
 
@@ -155,6 +161,12 @@ class Target {
     }
     if (platform === 'win' && arch !== 'x64') {
       throw new Error('build-exe-for-python-sdk: Windows supports x64 only; use an x64 Node process.')
+    }
+    if (platform === 'macos' && arch === 'x64') {
+      throw new Error(
+        'build-exe-for-python-sdk: macOS x64 is not supported: Node.js single-executable applications '
+        + 'do not support x64 macOS (https://github.com/nodejs/node/issues/62893).',
+      )
     }
     return new Target(DEFAULT_NODE_RANGE, platform, arch)
   }
@@ -249,7 +261,7 @@ class BuildCli {
     return [
       'Usage: pnpm exec tsx scripts/build-exe-for-python-sdk.ts [flags]',
       '',
-      '  --targets=<t1,t2,...>  pkg targets, e.g. node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64,node24-win-x64.',
+      '  --targets=<t1,t2,...>  pkg targets, e.g. node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-win-x64.',
       '                         Default: the host platform only (on node24).',
       '  --skip-build           skip `pnpm run build` (lib/ artifacts must already exist).',
       '  --build-artifacts      run `pnpm run build:artifacts` instead, omitting the aggregate test and script typechecks.',

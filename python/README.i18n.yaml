@@ -2,15 +2,15 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/README.md
-/deepseek-harness-python-sdk:
-  en: aa08432a8887185d
-  zh: 85b40b48790c04db
-/deepseek-harness-python-sdk/packages:
+/nexcorecode-harness-python-sdk:
+  en: 9aebc0eb3c0f1d3a
+  zh: 4a46839813aa10e4
+/nexcorecode-harness-python-sdk/packages:
   en: b401d9fa010f7de5
   zh: 64b687715f2e8a05
-/deepseek-harness-python-sdk/behavior:
+/nexcorecode-harness-python-sdk/behavior:
   en: ccb264c8850ae568
   zh: 2580e6d587193bb0
-/deepseek-harness-python-sdk/contributor-workflows:
+/nexcorecode-harness-python-sdk/contributor-workflows:
   en: 292b8aab762f515a
   zh: 93da3d5c6af97d70

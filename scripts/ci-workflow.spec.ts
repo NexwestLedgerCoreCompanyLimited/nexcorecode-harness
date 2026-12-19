@@ -959,7 +959,7 @@ describe('CI workflow', () => {
     ] as const) {
       expect(runInNewContext(master.if, { github: { event_name: event, ref: 'refs/heads/master' }, inputs: { suite } }, { timeout: 1000 })).toBe(expected)
     }
-    expect(master.with).toEqual({ targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64' })
+    expect(master.with).toEqual({ targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64' })
     const workflow = loadWorkflow('.github/workflows/build-exe-for-ssh-helper.yml')
     if (!isRecord(workflow.on)) throw new Error('SSH builder must define triggers')
     expect(Object.keys(workflow.on).sort()).toEqual(['workflow_call', 'workflow_dispatch'])
@@ -1037,9 +1037,9 @@ describe('CI workflow', () => {
       }, { timeout: 1000 })
       return JSON.parse(output.slice('matrix='.length))
     }
-    expect(evaluate('')).toHaveLength(4)
+    expect(evaluate('')).toHaveLength(3)
     expect(evaluate('node24-linux-arm64')).toEqual([{ target: 'node24-linux-arm64', runner: 'ubuntu-24.04-arm' }])
-    for (const invalid of ['node24-linux-arm64,node24-linux-arm64', 'node24-win-x64', 'node24-linux-x64,', ' ']) {
+    for (const invalid of ['node24-linux-arm64,node24-linux-arm64', 'node24-win-x64', 'node24-macos-x64', 'node24-linux-x64,', ' ']) {
       expect(() => evaluate(invalid)).toThrow('Invalid or duplicate')
     }
   })
@@ -1079,7 +1079,6 @@ describe('Runtime and LLM e2e Blacksmith routing', () => {
       ['node24-win-x64', 'windows-2025', 'DSH_CI_FAILOVER_WINDOWS', 'blacksmith-2vcpu-windows-2025', 'windows-2025'],
       ['node24-linux-arm64', 'ubuntu-24.04-arm', 'DSH_CI_FAILOVER_LINUX', 'ubuntu-24.04-arm', 'ubuntu-24.04-arm'],
       ['node24-macos-arm64', 'macos-latest', 'DSH_CI_FAILOVER_LINUX', 'macos-latest', 'macos-15-xlarge'],
-      ['node24-macos-x64', 'macos-15-intel', 'DSH_CI_FAILOVER_LINUX', 'macos-15-intel', 'macos-15-large'],
     ] as const) {
       for (const ci of [false, true]) {
         for (const release of [false, true]) {
@@ -1255,7 +1254,7 @@ describe('Python release workflows', () => {
     expect(build).toMatchObject({
       uses: './.github/workflows/build-exe-for-python-sdk.yml',
       with: {
-        targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64,node24-win-x64',
+        targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-win-x64',
         release: true,
       },
     })
@@ -1357,10 +1356,12 @@ describe('Python release workflows', () => {
     expect(plan.if).toContain('inputs.release')
     expect(JSON.stringify(plan.steps)).toContain('pep440_version')
     const workflowJson = JSON.stringify(workflow)
+    // Node.js SEA does not support x64 macOS (nodejs/node#63181); the wheel
+    // builder must not retain that target.
     expect(workflowJson).toContain('macosx_14_0_arm64')
-    expect(workflowJson).toContain('macosx_14_0_x86_64')
-    expect(workflowJson).toContain('node24-macos-x64')
-    expect(workflowJson).toContain('macos-15-intel')
+    expect(workflowJson).not.toContain('macosx_14_0_x86_64')
+    expect(workflowJson).not.toContain('node24-macos-x64')
+    expect(workflowJson).not.toContain('macos-15-intel')
     expect(workflowJson).toContain('win_amd64')
     expect(workflowJson).toContain('node24-win-x64')
     expect(workflowJson).toContain('windows-2025')
@@ -1456,18 +1457,18 @@ describe('Python release workflows', () => {
     expect(macosCheck).toContain('"$EXE" "$EXE-rg" "$EXE-spawn-helper"')
   })
 
-  it('builds the macOS x64 wheel on the matching GitLab runner', () => {
+  it('omits the unsupported macOS x64 runtime wheel from GitLab', () => {
     const workflow = loadWorkflow('.gitlab-ci.yml')
-    const macosX64 = workflow['runtime-macos-x64']
     const publish = workflow['publish-python']
-    if (!isRecord(macosX64) || !isRecord(publish) || !Array.isArray(publish.needs)) {
-      throw new TypeError('GitLab CI must define the macOS x64 runtime and publication jobs')
+    if (!isRecord(publish) || !Array.isArray(publish.needs)) {
+      throw new TypeError('GitLab CI must define the publication job')
     }
 
-    expect(macosX64.tags).toEqual(['macos-x64'])
-    expect(macosX64.variables).toMatchObject({ PKG_TARGET: 'node24-macos-x64', PLATFORM: 'macos-x64' })
-    expect(publish.needs).toContainEqual({ job: 'runtime-macos-x64', artifacts: true })
-    expect(JSON.stringify(publish.script)).toContain('macosx_14_0_x86_64.whl')
+    // Node.js SEA does not support x64 macOS (nodejs/node#63181).
+    expect(workflow['runtime-macos-x64']).toBeUndefined()
+    expect(publish.needs).not.toContainEqual({ job: 'runtime-macos-x64', artifacts: true })
+    expect(JSON.stringify(publish.script)).toContain('macosx_14_0_arm64.whl')
+    expect(JSON.stringify(publish.script)).not.toContain('macosx_14_0_x86_64.whl')
   })
 
   it('builds and black-box tests the Windows x64 wheel in GitLab', () => {

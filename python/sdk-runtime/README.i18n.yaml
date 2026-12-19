@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk-runtime/README.md
 /nexcorecode-harness-runtime-bin:
-  en: 0ca0876a40637ef3
-  zh: c5f08f8f74bf2847
+  en: 038c367d0d0249c3
+  zh: cdb2e40d7613f3a8
 /nexcorecode-harness-runtime-bin/installed-commands-and-artifacts:
-  en: 63b14e63b6096181
-  zh: b3d78801767c52fc
+  en: 26fd9379533b8135
+  zh: f39b93581dd802f2
 /nexcorecode-harness-runtime-bin/python-module-api:
   en: 78a200e328d96637
   zh: f3b7a0b69b7a39e0

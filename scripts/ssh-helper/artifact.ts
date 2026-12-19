@@ -4,8 +4,12 @@ import { lstat, readFile, readdir } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import { z } from 'zod'
 
-/** Native target identifiers accepted by the builder and release workflow. */
-export const SSH_HELPER_TARGETS = ['node24-linux-x64', 'node24-linux-arm64', 'node24-macos-x64', 'node24-macos-arm64'] as const
+/**
+ * Native target identifiers accepted by the builder and release workflow.
+ * macOS x64 is absent: Node.js single-executable applications do not support
+ * x64 macOS (nodejs/node#63181), and the helper is packaged with `pkg --sea`.
+ */
+export const SSH_HELPER_TARGETS = ['node24-linux-x64', 'node24-linux-arm64', 'node24-macos-arm64'] as const
 /** One qualified OS and architecture for a bundled Node 24 helper. */
 export type SshHelperTarget = typeof SSH_HELPER_TARGETS[number]
 

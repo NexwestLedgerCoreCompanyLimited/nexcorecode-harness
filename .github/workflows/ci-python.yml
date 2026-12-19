@@ -50,8 +50,8 @@ jobs:
 
   # The reusable builder owns each published executable, wheel, clean-install,
   # keyless black-box, and trusted real-API path. Linux and Windows x64 block
-  # pull requests; Linux ARM64 and both macOS architectures run in
-  # ci-master.yml.
+  # pull requests; Linux ARM64 and macOS arm64 run in ci-master.yml
+  # (macOS x64 is excluded: Node.js SEA does not support x64 macOS).
   python-runtime:
     if: github.event_name == 'pull_request'
     needs: python-sdk

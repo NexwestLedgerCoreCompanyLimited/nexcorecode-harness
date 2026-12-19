@@ -64,7 +64,7 @@ def test_unknown_explicit_mode_fails_loud() -> None:
         resolve_bundled_launch_args("bogus")
 
 
-@pytest.mark.parametrize("target", ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64", "win-x64"])
+@pytest.mark.parametrize("target", ["linux-x64", "linux-arm64", "macos-arm64", "win-x64"])
 @pytest.mark.parametrize("invalid", [None, "manifest", "platform", "python", "packages", "mode", "node", "node-mode"])
 def test_authoring_resources_validate_installed_and_wheel_payloads(tmp_path: Path, target: str, invalid: str | None) -> None:
     executable = tmp_path / f"nexcorecode-harness-sdk-runtime-{target}"
@@ -165,11 +165,15 @@ def test_current_platform_supports_windows_x64_only(monkeypatch: pytest.MonkeyPa
         runtime._current_platform_tag()
 
 
-def test_current_platform_supports_macos_x64(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_current_platform_supports_apple_silicon_macos_and_rejects_x64(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(runtime.sys, "platform", "darwin")
-    monkeypatch.setattr(runtime.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(runtime.platform, "machine", lambda: "arm64")
+    assert runtime._current_platform_tag() == "macos-arm64"
 
-    assert runtime._current_platform_tag() == "macos-x64"
+    # Node.js single-executable applications do not support x64 macOS.
+    monkeypatch.setattr(runtime.platform, "machine", lambda: "x86_64")
+    with pytest.raises(FileNotFoundError, match="do not support x64 macOS"):
+        runtime._current_platform_tag()
 
 
 def test_runtime_requires_ripgrep_sidecar(
@@ -319,7 +323,7 @@ def test_windows_console_branch_preserves_real_child_io_and_completion(tmp_path:
 
 @pytest.mark.parametrize("target,native_targets", [
     ("linux-x64", ()), ("linux-arm64", ()),
-    ("macos-arm64", ("darwin-arm64",)), ("macos-x64", ("darwin-x64",)), ("win-x64", ("win32-x64",)),
+    ("macos-arm64", ("darwin-arm64",)), ("win-x64", ("win32-x64",)),
     ("linux-x64", ("linux-x64",)), ("macos-arm64", ()),
 ])
 def test_runtime_starts_independently_of_office_engine(

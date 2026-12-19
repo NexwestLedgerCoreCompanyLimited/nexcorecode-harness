@@ -104,8 +104,8 @@ it('publishes only a complete clean-source matrix with native and no-Node eviden
       await writeFile(join(archives, `${target}.landlock.json`), JSON.stringify({ manifest, runtime, expectedBackend: 'landlock-run' }))
     }
   }
-  expect(await prepareSshRelease(archives, '1.0.0', test.metadata.commit)).toHaveLength(5)
-  expect((await readFile(join(archives, 'SHA256SUMS'), 'utf8')).trim().split('\n')).toHaveLength(4)
+  expect(await prepareSshRelease(archives, '1.0.0', test.metadata.commit)).toHaveLength(4)
+  expect((await readFile(join(archives, 'SHA256SUMS'), 'utf8')).trim().split('\n')).toHaveLength(3)
   await expect(prepareSshRelease(archives, '1.0.0', 'b'.repeat(40))).rejects.toThrow()
   const report = join(archives, 'node24-linux-x64.ssh.json')
   const evidence = JSON.parse(await readFile(report, 'utf8')) as { runtime: { checks: string[] } }

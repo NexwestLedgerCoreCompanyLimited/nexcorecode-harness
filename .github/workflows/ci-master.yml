@@ -37,15 +37,17 @@ jobs:
     name: ssh helper / native artifacts
     uses: ./.github/workflows/build-exe-for-ssh-helper.yml
     with:
-      targets: node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64
+      targets: node24-linux-x64,node24-linux-arm64,node24-macos-arm64
 
   # These native runtime carriers are post-merge checks; release keeps all targets.
+  # node24-macos-x64 is intentionally absent: Node.js SEA does not support x64
+  # macOS (nodejs/node#63181), so neither runtime builder accepts that target.
   python-runtime:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     name: python runtime / macOS and Linux ARM64
     uses: ./.github/workflows/build-exe-for-python-sdk.yml
     with:
-      targets: node24-linux-arm64,node24-macos-arm64,node24-macos-x64
+      targets: node24-linux-arm64,node24-macos-arm64
       ci: true
     secrets:
       DEEPSEEK_API_KEY_EXTERNAL: ${{ secrets.DEEPSEEK_API_KEY_EXTERNAL }}

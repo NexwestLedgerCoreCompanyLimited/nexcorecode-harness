@@ -2,22 +2,28 @@
 
 English | [中文](CONTRIBUTING.zh.md)
 
-Thank you for your interest in contributing to DeepSeek Harness!
+Thank you for your interest in NexCoreCode Harness (`nexcore`).
 
-We deeply believe in the power of open source communities, and that belief has shaped this project from the very beginning.
+NexCoreCode Harness is in developer preview and under active development. Review the [safety notice](SAFETY.md), [licensing terms](LICENSING.md), and [trademark policy](TRADEMARKS.md) before contributing.
 
-DeepSeek Harness is still at an early stage and under active development. We are sorry that we cannot accept external pull requests at the moment. However, contributing code to this repository is far from the only way to help. There are many other ways to get involved:
+## Ways to contribute
 
-- Identify and report issues or bugs in GitHub Discussions:
-  - Upvote discussions that you would like to bring to the team's attention. We are a very small team and may not be able to reply to every post, but we monitor them and consider them when allocating resources.
-- Contribute to the ecosystem:
-  - Create a plugin that excites you and share it with others:
-    - Associate your GitHub project with the `dsh-plugin` topic to help others discover your plugin.
-  - Write blog posts and how-to guides about DeepSeek Harness.
-  - Answer questions and help other members of the community.
+- **Report bugs and request features** using [GitHub Issues](https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness/issues) and the repository issue templates. For security vulnerabilities, do not open a public issue; follow [SECURITY.md](SECURITY.md).
+- **Ask questions and share ideas** in [GitHub Discussions](https://github.com/NexwestLedgerCoreCompanyLimited/nexcorecode-harness/discussions).
+- **Build plugins and Packs** that follow the published manifest and interface formats. See [LICENSING.md](LICENSING.md#pack-sdk-and-third-party-packs) for how third-party Packs are licensed.
+- **Submit documentation fixes and code changes** according to the licensing terms below.
 
-DeepSeek Harness is designed to be deeply customizable. We do not believe that packages in the official repository are inherently more important than packages created by the community. You may consider this repository an idea, an official showcase, and a source of inspiration, but not a mandate from us.
+## Licensing and contributor agreements
 
-We have already seen exciting projects emerge from the community, and we hope to see the ecosystem continue to grow in its own directions.
+This repository holds code under more than one license (see [LICENSING.md](LICENSING.md)):
 
-Into the unknown.
+- **MIT-licensed files** (code originating from DeepSeek Harness, including modifications to those files): contributions are accepted under the [MIT License](LICENSE).
+- **NexCoreCode-licensed files** (`LicenseRef-NexCoreCode-1.1`): outside contributions require a contributor license agreement with Nexwest Ledger Core Company Limited, which is not yet available, so pull requests modifying those files cannot be accepted yet.
+
+## Development workflow
+
+See [docs/development.md](docs/development.md) and [AGENTS.md](AGENTS.md) for repository conventions, commands, and verification gates.
+
+1. Run commands with Node.js 24.9+ and the pinned `pnpm` version from `package.json`.
+2. Keep documentation bilingual when editing paired files (`.md`, `.zh.md`, `.i18n.yaml`) and run `pnpm run verify-translation-pairing`.
+3. Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
