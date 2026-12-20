@@ -25,5 +25,5 @@ All notable changes for `NexwestLedgerCoreCompanyLimited/nexcorecode-harness` ar
 
 ## nexcorecode-v0.2.2-rc.5
 
-- Current developer-preview release tag pointing at the readiness and `nexcorecode` release-naming updates (baseline upstream snapshot tag was `dsh-v0.2.2-rc.5` at `9c2670d3`).
+- Current developer-preview release tag pointing at the readiness and `nexcorecode` release-naming updates (baseline upstream snapshot tag was `dsh-v0.2.2-rc.5`).
 - See commit history and `docs/upgrade-guide/v0.2.2-rc.5/` for the rebrand milestones (`M1`–`M3f`) carried at this version.
