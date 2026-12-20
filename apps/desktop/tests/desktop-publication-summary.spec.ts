@@ -6,7 +6,7 @@ import type { DesktopUploadPlan } from '../scripts/desktop-upload-plan.ts'
 
 const source: DesktopRetainedSource = {
   repository: 'owner/repo', runId: '20', attempt: '3', commit: 'a'.repeat(40), workflowCommit: 'b'.repeat(40),
-  sourceRef: 'dsh-v1.0.0', channel: 'stable', runnerName: 'windows-publisher', target: 'win-x64',
+  sourceRef: 'nexcorecode-v1.0.0', channel: 'stable', runnerName: 'windows-publisher', target: 'win-x64',
   preset: 'production', productVersion: '1.0.0', version: '1.0.0', testReleaseId: null, qualification: 'signed',
 }
 const plan: DesktopUploadPlan = {

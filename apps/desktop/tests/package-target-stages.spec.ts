@@ -52,7 +52,7 @@ it.each(['pack', 'runtime'] as const)('overlaps Windows preparation and waits fo
   const finished = new Set<string>()
   run.run.mockImplementation(async (stage) => {
     stages.push(stage)
-    if (stage.startsWith('run release:pack --family dsh ')) await pack.promise
+    if (stage.startsWith('run release:pack --family nexcorecode ')) await pack.promise
     if (stage === 'run prepare:runtime --defer-primary-runtime-smoke') {
       await runtime.promise
       finished.add('runtime')
@@ -64,7 +64,7 @@ it.each(['pack', 'runtime'] as const)('overlaps Windows preparation and waits fo
   const outcome = operation.then(() => undefined, (error: unknown) => error)
   try {
     await vi.waitFor(() => {
-      expect(stages.some(stage => stage.startsWith('run release:pack --family dsh '))).toBe(true)
+      expect(stages.some(stage => stage.startsWith('run release:pack --family nexcorecode '))).toBe(true)
       expect(stages).toContain('run prepare:runtime --defer-primary-runtime-smoke')
     })
     expect(stages).not.toContain('run sign:primary-runtime')
@@ -91,7 +91,7 @@ it.each(['pack', 'runtime'] as const)('drains the other Windows preparation afte
   let settled = false
   run.run.mockImplementation(async (stage) => {
     stages.push(stage)
-    if (stage.startsWith('run release:pack --family dsh ')) await pack.promise
+    if (stage.startsWith('run release:pack --family nexcorecode ')) await pack.promise
     if (stage === 'run prepare:runtime --defer-primary-runtime-smoke') await runtime.promise
   })
   const outcome = packageTarget(parseDesktopPackageInvocation(['win-x64'], 'win32', 'x64'), environment, run).then(
@@ -100,7 +100,7 @@ it.each(['pack', 'runtime'] as const)('drains the other Windows preparation afte
   )
   try {
     await vi.waitFor(() => {
-      expect(stages.some(stage => stage.startsWith('run release:pack --family dsh '))).toBe(true)
+      expect(stages.some(stage => stage.startsWith('run release:pack --family nexcorecode '))).toBe(true)
       expect(stages).toContain('run prepare:runtime --defer-primary-runtime-smoke')
     })
     ;(failed === 'pack' ? pack : runtime).reject(failure)
@@ -226,7 +226,7 @@ it.each(['mac-arm64', 'mac-x64', 'win-x64'] as const)('selects branding from the
     const build = stages.find(stage => stage.startsWith('run build'))
     expect(build).toBe(unsigned ? 'run build --profile local' : 'run build:official')
     expect(stages.some(stage => stage.startsWith('exec tsx apps/desktop/scripts/pack-local-packages.ts'))).toBe(unsigned)
-    expect(stages.some(stage => stage.startsWith('run release:pack --family dsh'))).toBe(!unsigned)
+    expect(stages.some(stage => stage.startsWith('run release:pack --family nexcorecode'))).toBe(!unsigned)
   }
 })
 

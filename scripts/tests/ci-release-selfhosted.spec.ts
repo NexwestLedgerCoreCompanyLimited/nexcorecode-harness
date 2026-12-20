@@ -89,11 +89,11 @@ const fallbackCases: Array<[string, Record<string, string | boolean>]> = [
   ['Dependabot PR actor', { ...trustedPr, 'github.actor': 'dependabot[bot]' }],
   ['Dependabot push actor', { ...trustedPush, 'github.actor': 'dependabot[bot]' }],
   ['non-master push', { ...trustedPush, 'github.ref': 'refs/heads/topic' }],
-  ['tag push', { ...trustedPush, 'github.ref': 'refs/tags/dsh-v1.0.0' }],
+  ['tag push', { ...trustedPush, 'github.ref': 'refs/tags/nexcorecode-v1.0.0' }],
   ['push in another repository', { ...trustedPush, 'github.repository': 'outsider/fork' }],
   ['dispatch on master', { ...trustedPush, 'github.event_name': 'workflow_dispatch' }],
   ['dispatch on topic', { ...trustedPush, 'github.event_name': 'workflow_dispatch', 'github.ref': 'refs/heads/topic' }],
-  ['dispatch on tag', { ...trustedPush, 'github.event_name': 'workflow_dispatch', 'github.ref': 'refs/tags/dsh-v1.0.0' }],
+  ['dispatch on tag', { ...trustedPush, 'github.event_name': 'workflow_dispatch', 'github.ref': 'refs/tags/nexcorecode-v1.0.0' }],
   ['pull_request_target', { ...trustedPr, 'github.event_name': 'pull_request_target' }],
   ['missing PR payload', { ...trustedPush, 'github.event_name': 'pull_request' }],
 ]
@@ -161,16 +161,16 @@ for (const [file, jobIds] of [['release.yml', ['dependencies', 'pack']], ['relea
             expect(combined).toContain('verify-npm-install-layout')
             expect(combined).toContain('wait "$layout_pid"')
           } else {
-            const family = file === 'release.yml' ? 'dsh' : 'vendor'
-            const output = family === 'dsh' ? 'dist/npm' : 'dist/npm-vendor'
+            const family = file === 'release.yml' ? 'nexcorecode' : 'vendor'
+            const output = family === 'nexcorecode' ? 'dist/npm' : 'dist/npm-vendor'
             expect(job.steps[0]?.with?.['fetch-depth']).toBe(0)
             expect(commands).toContain('pnpm run release:verify --family ' + family)
-            expect(commands).toContain(family === 'dsh'
+            expect(commands).toContain(family === 'nexcorecode'
               ? "${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official' || 'pnpm run build:official' }}"
               : "${{ github.event_name == 'pull_request' && 'pnpm exec tsx scripts/compile-referenced-projects.ts host-libraries' || 'pnpm run build:lib:host' }}")
             expect(commands).toContain('pnpm run release:pack --family ' + family + ' --out ' + output + ' --concurrency 8')
             expect(commands).toContain('pnpm run release:verify-packed-install --family ' + family + ' --from ' + output
-              + (family === 'dsh' ? ' --from dist/npm-vendor --from dist/npm-landlock' : ''))
+              + (family === 'nexcorecode' ? ' --from dist/npm-vendor --from dist/npm-landlock' : ''))
             expect(job.steps.at(-1)).toMatchObject({ uses: 'actions/upload-artifact@v7.0.1', with: { path: output + '/*', 'retention-days': 7 } })
           }
           expect(JSON.stringify(job)).not.toMatch(/secrets\.|release:publish|npm-publish/)
@@ -190,7 +190,7 @@ it('keeps DSH publication manual and delegates all helper selections to the Mac 
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   const helper = publish.jobs['cua-helper-macos']!
   expect(helper).toEqual({
-    if: "startsWith(github.ref, 'refs/tags/dsh-v') || inputs.skip-tag-check",
+    if: "startsWith(github.ref, 'refs/tags/nexcorecode-v') || inputs.skip-tag-check",
     uses: './.github/workflows/cua-helper-package-macos.yml',
     with: { reuse: true, preset: 'production', cua_macos_run_id: '${{ inputs.cua_macos_run_id }}' },
   })
@@ -206,7 +206,7 @@ it('keeps DSH publication manual and delegates all helper selections to the Mac 
 })
 
 it.each([
-  ['refs/tags/dsh-v0.2.1-rc.4', false, true],
+  ['refs/tags/nexcorecode-v0.2.1-rc.4', false, true],
   ['refs/heads/master', false, false],
   ['refs/heads/master', true, true],
 ] as const)('gates helper selection for ref %s, skip=%s', (ref, skip, expected) => {
@@ -292,8 +292,8 @@ it('checks out the Actions run commit and exposes only the preset on the manual 
 
 it.each([
   ['refs/heads/release-candidate', 'test', true, ''],
-  ['refs/tags/dsh-v1.2.3', 'production', true, ''],
-  ['refs/tags/dsh-v1.2.4', 'production', false, 'Release tag must match product version'],
+  ['refs/tags/nexcorecode-v1.2.3', 'production', true, ''],
+  ['refs/tags/nexcorecode-v1.2.4', 'production', false, 'Release tag must match product version'],
   ['refs/heads/master', 'invalid', false, 'Invalid preset'],
   ['refs/pull/42/merge', 'test', false, 'Select a trusted repository branch or release tag'],
   ['', 'test', false, 'Select a trusted repository branch or release tag'],
@@ -307,7 +307,7 @@ it.each([
   expect(source).toBeDefined()
   const result = spawnSync(process.execPath, ['-e', source!], {
     cwd: directory, encoding: 'utf8', timeout: 60_000,
-    env: { ...process.env, GITHUB_REF: ref, DSH_PACKAGING_PRESET: preset, PACKAGE_SOURCE_REF: 'refs/tags/dsh-v0.0.0' },
+    env: { ...process.env, GITHUB_REF: ref, DSH_PACKAGING_PRESET: preset, PACKAGE_SOURCE_REF: 'refs/tags/nexcorecode-v0.0.0' },
   })
   expect(result.error).toBeUndefined()
   expect(result.signal).toBeNull()

@@ -57,7 +57,7 @@ it.each(['preset', 'qualification', 'attempt', 'commit', 'target', 'repository',
   if (field === 'repository') source.repository = 'other/repo'
   if (field === 'runId') source.runId = '13'
   if (field === 'runnerName') source.runnerName = 'other'
-  if (field === 'sourceRef') source.sourceRef = 'dsh-v0.2.1'
+  if (field === 'sourceRef') source.sourceRef = 'nexcorecode-v0.2.1'
   if (field === 'channel') source.channel = 'stable'
   await expect(prepareWebsiteInstaller(f.directory, { ...f.manifest, source }, f.route, 'owner/repo', 'production-123')).rejects.toThrow('identity or production qualification mismatch')
 })

@@ -6,23 +6,23 @@
   en: 176f873a6b094838
   zh: 9baeba69cbaea9cf
 /agent-note-private-npm-publication-as-three-independent-sequences/problem:
-  en: 49ab9aad66f5339b
-  zh: 8cb72ffc65ffe04b
+  en: 66ce16eeea9b0fb1
+  zh: 8fab608bfd160d90
 /agent-note-private-npm-publication-as-three-independent-sequences/decision:
   en: a15c7c13f167e5ac
   zh: 63bcc2ef60c2f344
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/three-independent-sequences:
-  en: ef804af087fe0d03
-  zh: 46e4aa987054afb6
+  en: c3f3fca714bcbf8a
+  zh: 635d454c90113cc5
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/versions-land-in-the-repository-from-a-local-command-ci-only-checks-and-uploads:
-  en: 71d4cda384013bfb
-  zh: 909d853c18496925
+  en: 6b29d7e7fb5cff1b
+  zh: de7b6f8bcb4e8a6b
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/vendor-advance-the-complete-family-with-per-package-tags:
   en: 6cd8c647d75cc3e1
   zh: 902af4c9006e7f1e
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/publication-runs-only-on-github-and-the-registry-decides-what-goes-out:
-  en: 8c8cd90e6eabe07d
-  zh: 7035b71a6eeeb379
+  en: e87b253bd96eeb1c
+  zh: d69140b3246c57c3
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workspace-internal-references-use-the-workspace-protocol:
   en: c6f4f115427210ec
   zh: 4422a9c5ffe625d4
@@ -33,11 +33,11 @@
   en: d83f6cf38529c5b5
   zh: 4df5659b2154d3b7
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/release-family-objects:
-  en: e0cdaa5aaa1f7d25
-  zh: 645f0a0e43a37ddd
+  en: 04d838d6882bbccd
+  zh: f98dd98c99ce3868
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workflow-shape-pack-on-pr-push-publish-from-a-manual-dispatch-workflow:
-  en: ea0acc6409da4d5c
-  zh: ac0bd2fe41f4fe67
+  en: 777cb7c69f7a7967
+  zh: 6beafcc358778ab5
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/repository-changes-this-carried:
   en: 4ed5b2f4565fc307
   zh: a7c9830c0e38f902
@@ -45,5 +45,5 @@
   en: 8ba63581fefbd667
   zh: e4331ac3042b364c
 /agent-note-private-npm-publication-as-three-independent-sequences/consequences:
-  en: 497c94fbc515a5d1
-  zh: daef05451ff443a3
+  en: 92888772bea115e0
+  zh: 4dae6b8ca4cafe82

@@ -37,7 +37,7 @@ async function fixture(target: 'mac-arm64' | 'mac-x64' | 'win-x64' = 'mac-arm64'
     const filename = `${channel}${target === 'win-x64' ? '' : '-mac'}.yml`
     const manifest: DesktopRetainedManifest = { schemaVersion: 1, source: {
       repository: 'owner/repo', runId: '42', attempt: '1', commit: 'a'.repeat(40), workflowCommit: 'b'.repeat(40),
-      sourceRef: 'dsh-v0.2.2-rc.1', runnerName: 'runner', target, preset, channel,
+      sourceRef: 'nexcorecode-v0.2.2-rc.1', runnerName: 'runner', target, preset, channel,
       productVersion: version, version, testReleaseId: preset === 'test' ? 'a'.repeat(32) : null, qualification: target === 'win-x64' ? 'signed' : 'notarized',
     }, files: [{ name: filename, ...digest(contents) }, { name: payload, ...digest('installer') }] }
     await writeFile(join(directory, filename), contents)

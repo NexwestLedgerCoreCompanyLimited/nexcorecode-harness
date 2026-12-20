@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-已发布的 `@nexcorecode/harness-*` 包带有声明文件、打包后的运行时和 locale 资源，却没有声明文件所描述的 TypeScript，也没有能解析到它的映射。它的 `exports` 仍然声明了 `./src/*`，于是已安装的消费方把该子路径解析到 tarball 中并不存在的文件。插件作者若想看到某个已记录 API 背后的实现，只能读声明文件、文档网站，或检出匹配的 `dsh-v*` tag：第一种停在声明处，后两者都不是已安装的版本。仓库的 Markdown 文档也只能通过网站到达读者，而网站跟随的是已发布版本。
+已发布的 `@nexcorecode/harness-*` 包带有声明文件、打包后的运行时和 locale 资源，却没有声明文件所描述的 TypeScript，也没有能解析到它的映射。它的 `exports` 仍然声明了 `./src/*`，于是已安装的消费方把该子路径解析到 tarball 中并不存在的文件。插件作者若想看到某个已记录 API 背后的实现，只能读声明文件、文档网站，或检出匹配的 `nexcorecode-v*` tag：第一种停在声明处，后两者都不是已安装的版本。仓库的 Markdown 文档也只能通过网站到达读者，而网站跟随的是已发布版本。
 
 ## Decision
 
@@ -22,7 +22,7 @@ client 预设会压缩浏览器 bundle 的文本（`minify: { compress: false, m
 
 ## Alternatives considered
 
-**保持只发声明文件，把读者引向文档网站或匹配的 `dsh-v*` tag。** 否决：两者都不是已安装的版本，而网站提供的是最新已发布版本而非预发布版本。声明的 `./src/*` 导出没有这些文件也毫无意义。
+**保持只发声明文件，把读者引向文档网站或匹配的 `nexcorecode-v*` tag。** 否决：两者都不是已安装的版本，而网站提供的是最新已发布版本而非预发布版本。声明的 `./src/*` 导出没有这些文件也毫无意义。
 
 **只发布映射，不发布 `src`。** 否决：`sources` 不存在的映射解析不到任何东西，而这正是 [Typert Remote 设计](../architecture/2026-08-02-typert-remote-method-calls.zh.md)所要求的导航。
 

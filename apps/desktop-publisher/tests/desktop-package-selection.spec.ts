@@ -110,10 +110,10 @@ it('resolves an old locally retained package with publishRequested=false without
       if (path.includes('/compare/')) throw new Error('branch deleted or missing')
       return api(path)
     })).rejects.toThrow(/branch deleted/u)
-    tagged.source.sourceRef = 'dsh-v1.0.0'
+    tagged.source.sourceRef = 'nexcorecode-v1.0.0'
     await writeFile(manifestPath, JSON.stringify(tagged))
-    expect(await resolveRetainedDesktopPublication(env, api)).toMatchObject({ sourceRef: 'dsh-v1.0.0' })
-    await expect(resolveRetainedDesktopPublication(env, path => path.endsWith('/commits/refs%2Ftags%2Fdsh-v1.0.0') ? { sha: 'c'.repeat(40) } : api(path)))
+    expect(await resolveRetainedDesktopPublication(env, api)).toMatchObject({ sourceRef: 'nexcorecode-v1.0.0' })
+    await expect(resolveRetainedDesktopPublication(env, path => path.endsWith('/commits/refs%2Ftags%2Fnexcorecode-v1.0.0') ? { sha: 'c'.repeat(40) } : api(path)))
       .rejects.toThrow(/source tag changed/u)
     await writeFile(manifestPath, original)
     await writeFile(join(root, 'releases/42/2/installer.dmg'), 'changed')

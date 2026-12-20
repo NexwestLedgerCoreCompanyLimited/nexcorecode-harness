@@ -10,7 +10,7 @@ Only the latest commit on `master` and the most recent developer-preview tag rec
 
 | Version | Supported |
 |---|---|
-| `master` / latest `dsh-v0.2.2-rc.*` | Best-effort fixes |
+| `master` / latest `nexcorecode-v0.2.2-rc.*` | Best-effort fixes |
 | Earlier tags | Not supported |
 
 ## Reporting a vulnerability

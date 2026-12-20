@@ -275,7 +275,7 @@ describe('experimental workspace constraints', () => {
   })
 })
 
-describe('dsh family version coherence', () => {
+describe('nexcorecode family version coherence', () => {
   it('rejects a package carrying a stale shared version', () => {
     expect(checkDshFamilyVersion(
       { name: '@nexcorecode/harness-http-proxy', version: '0.1.2-alpha.5' },

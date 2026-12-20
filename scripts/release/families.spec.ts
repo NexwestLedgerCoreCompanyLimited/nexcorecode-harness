@@ -44,7 +44,7 @@ afterEach(() => {
 
 describe('release families', () => {
   it('publishes all current experimental packages', () => {
-    const members = releaseFamily('dsh').members(resolve(import.meta.dirname, '../..'))
+    const members = releaseFamily('nexcorecode').members(resolve(import.meta.dirname, '../..'))
 
     expect(members
       .filter(member => member.directory.startsWith('packages/experimental/'))
@@ -124,7 +124,7 @@ describe('release families', () => {
     write(join(root, 'apps/public/package.json'), '{"name":"@nexcorecode/harness-public","version":"0.0.1"}\n')
     write(join(root, 'apps/private/package.json'), '{"name":"@nexcorecode/harness-private","version":"0.0.1","private":true}\n')
 
-    expect(releaseFamily('dsh').members(root).map(entry => entry.name)).toEqual(['@nexcorecode/harness-public'])
+    expect(releaseFamily('nexcorecode').members(root).map(entry => entry.name)).toEqual(['@nexcorecode/harness-public'])
   })
 
   it('publishes unlisted experimental packages while retaining private exclusions', () => {
@@ -141,12 +141,12 @@ describe('release families', () => {
       private: true,
     }))
 
-    expect(releaseFamily('dsh').members(root).map(entry => entry.name)).toEqual([
+    expect(releaseFamily('nexcorecode').members(root).map(entry => entry.name)).toEqual([
       '@nexcorecode/harness-experimental-prototype',
     ])
   })
 
-  it('bumps private dsh workspaces without adding release tags', () => {
+  it('bumps private nexcorecode workspaces without adding release tags', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-release-version-'))
     roots.push(root)
     write(join(root, 'package.json'), '{"version":"0.0.1"}\n')
@@ -154,13 +154,13 @@ describe('release families', () => {
     write(join(root, 'packages/experimental/prototype/package.json'), '{"version":"0.0.1","private":true}\n')
     write(join(root, 'packages/core/unselected/package.json'), '{"version":"0.0.1"}\n')
 
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const published = member('packages/core/published', '@nexcorecode/harness-published')
     const { planned } = planShared(dsh, root, [published], '0.0.2')
 
     expect(planned.map(entry => ({ path: entry.manifestPath, tag: entry.tag }))).toEqual([
       { path: 'package.json', tag: undefined },
-      { path: 'packages/core/published/package.json', tag: 'dsh-v0.0.2' },
+      { path: 'packages/core/published/package.json', tag: 'nexcorecode-v0.0.2' },
       { path: 'apps/desktop/package.json', tag: undefined },
       { path: 'packages/experimental/prototype/package.json', tag: undefined },
     ])
@@ -173,22 +173,22 @@ describe('release families', () => {
       roots.push(root)
       write(join(root, 'package.json'), '{"version":"0.0.1"}\n')
 
-      const dsh = releaseFamily('dsh')
+      const dsh = releaseFamily('nexcorecode')
       const published = member('packages/core/published', '@nexcorecode/harness-published')
       const plan = planShared(dsh, root, [published], version)
 
       expect(plan.version).toBe(version)
-      expect(plan.planned[1]?.tag).toBe(`dsh-v${version}`)
+      expect(plan.planned[1]?.tag).toBe(`nexcorecode-v${version}`)
     },
   )
 
-  it('names one tag for the whole dsh family and one per vendored package', () => {
-    const dsh = releaseFamily('dsh')
+  it('names one tag for the whole nexcorecode family and one per vendored package', () => {
+    const dsh = releaseFamily('nexcorecode')
     const vendor = releaseFamily('vendor')
     const cli = member('apps/cli', '@nexcorecode/harness')
     const cordis = { ...member('vendor/cordis', '@nexcorecode/cordis'), version: '4.0.1' }
 
-    expect(dsh.tagFor(cli)).toBe('dsh-v0.0.1')
+    expect(dsh.tagFor(cli)).toBe('nexcorecode-v0.0.1')
     expect(vendor.tagFor(cordis)).toBe('vendor-cordis-v4.0.1')
     // The prefix is constructed, not recovered from a tag: a version with a
     // hyphen would defeat any suffix-stripping.
@@ -196,8 +196,8 @@ describe('release families', () => {
     expect(vendor.tagFor({ ...cordis, version: '4.0.0-rc.7' })).toBe('vendor-cordis-v4.0.0-rc.7')
   })
 
-  it('assigns alpha and canary dist-tags only to dsh releases', () => {
-    const dsh = releaseFamily('dsh')
+  it('assigns alpha and canary dist-tags only to nexcorecode releases', () => {
+    const dsh = releaseFamily('nexcorecode')
     const vendor = releaseFamily('vendor')
 
     expect(dsh.distTagForVersion('0.0.2-alpha.1')).toBe('alpha')
@@ -209,7 +209,7 @@ describe('release families', () => {
   })
 
   it('rejects a family whose members disagree on the shared version', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [member('apps/cli', '@nexcorecode/harness'), { ...member('apps/web', '@nexcorecode/harness-web-frontend'), version: '0.0.2' }]
 
     expect(() => { dsh.verifyVersions(members) }).toThrow(/must share one version/)
@@ -227,8 +227,8 @@ describe('release families', () => {
     expect(() => { vendor.verifyVersions([{ ...members[0]!, version: 'latest' }]) }).toThrow(/unpublishable version/)
   })
 
-  it('requires a current official client build only for dsh artifacts', () => {
-    const dsh = releaseFamily('dsh')
+  it('requires a current official client build only for nexcorecode artifacts', () => {
+    const dsh = releaseFamily('nexcorecode')
     const vendor = releaseFamily('vendor')
     const officialEnvironment = officialClientBuildEnvironment(resolve(import.meta.dirname, '../..'))
     vi.stubEnv('DSH_CLIENT_COMMIT_HASH', officialEnvironment.DSH_CLIENT_COMMIT_HASH)
@@ -247,7 +247,7 @@ describe('release families', () => {
   })
 
   it('publishes a dependency before its consumer, and orders ties by name', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/consumer', '@nexcorecode/harness-consumer', { dependencies: { '@nexcorecode/harness-library': 'workspace:^' } }),
       member('packages/a/library', '@nexcorecode/harness-library'),
@@ -261,17 +261,17 @@ describe('release families', () => {
     ])
   })
 
-  it('publishes on-demand catalog members before dsh without adding installed dependencies', () => {
+  it('publishes on-demand catalog members before nexcorecode without adding installed dependencies', () => {
     const dsh = member('apps/cli', '@nexcorecode/harness')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name))
-    const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
+    const plan = releaseFamily('nexcorecode').publishOrder([dsh, ...providers])
     expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
     expect(dsh.manifest).toEqual({})
     expect(plan.droppedPeerEdges).toEqual([])
   })
 
   it('rejects an advertised provider missing from the public release family', () => {
-    expect(() => releaseFamily('dsh').publishOrder([member('apps/cli', '@nexcorecode/harness')]))
+    expect(() => releaseFamily('nexcorecode').publishOrder([member('apps/cli', '@nexcorecode/harness')]))
       .toThrow('Official catalog prerequisite')
   })
 
@@ -280,15 +280,15 @@ describe('release families', () => {
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name, {
       peerDependencies: { '@nexcorecode/harness': 'workspace:*' },
     }))
-    const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
+    const plan = releaseFamily('nexcorecode').publishOrder([dsh, ...providers])
     expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
     expect(plan.droppedPeerEdges).toEqual(ON_DEMAND_BUNDLES.toSorted().map(name => ({ consumer: name, peer: dsh.name })))
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
-    'requires exact packed DSH %s while preserving external ranges', (section) => {
+    'requires exact packed nexcorecode %s while preserving external ranges', (section) => {
       const pkg = member('packages/example/provider', '@nexcorecode/harness-provider')
-      const family = releaseFamily('dsh')
+      const family = releaseFamily('nexcorecode')
       const manifest = { name: pkg.name, version: pkg.version, [section]: { '@nexcorecode/harness-tools': pkg.version, external: '^4.0.0' } }
       expect(() => { family.validatePackedManifest(pkg, manifest) }).not.toThrow()
       for (const range of ['workspace:*', '^0.0.1', '~0.0.1', '0.0.2', '*']) {
@@ -308,7 +308,7 @@ describe('release families', () => {
   })
 
   it('reports a runtime dependency cycle instead of emitting an arbitrary order', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/left', '@nexcorecode/harness-left', { dependencies: { '@nexcorecode/harness-right': 'workspace:^' } }),
       member('packages/a/right', '@nexcorecode/harness-right', { dependencies: { '@nexcorecode/harness-left': 'workspace:^' } }),
@@ -318,7 +318,7 @@ describe('release families', () => {
   })
 
   it('publishes a peer before its consumer', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/consumer', '@nexcorecode/harness-consumer', { peerDependencies: { '@nexcorecode/harness-zebra': 'workspace:^' } }),
       member('packages/a/zebra', '@nexcorecode/harness-zebra'),
@@ -332,7 +332,7 @@ describe('release families', () => {
   })
 
   it('orders around a peer cycle rather than refusing to publish, and reports the edge it dropped', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/left', '@nexcorecode/harness-left', { peerDependencies: { '@nexcorecode/harness-right': 'workspace:^' } }),
       member('packages/a/right', '@nexcorecode/harness-right', { peerDependencies: { '@nexcorecode/harness-left': 'workspace:^' } }),
@@ -352,7 +352,7 @@ describe('release families', () => {
   })
 
   it('honours an install edge even when a peer cycle surrounds it', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/base', '@nexcorecode/harness-base', { peerDependencies: { '@nexcorecode/harness-consumer': 'workspace:^' } }),
       member('packages/a/consumer', '@nexcorecode/harness-consumer', {
@@ -374,7 +374,7 @@ describe('release families', () => {
   })
 
   it('refuses an order that would publish a consumer before a dependency it installs', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/alpha', '@nexcorecode/harness-alpha', { peerDependencies: { '@nexcorecode/harness-bravo': 'workspace:^' } }),
       member('packages/a/bravo', '@nexcorecode/harness-bravo', { peerDependencies: { '@nexcorecode/harness-charlie': 'workspace:^' } }),
@@ -390,7 +390,7 @@ describe('release families', () => {
   })
 
   it('ignores devDependencies when ordering', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const members = [
       member('packages/a/alpha', '@nexcorecode/harness-alpha', { devDependencies: { '@nexcorecode/harness-zebra': 'workspace:^' } }),
       member('packages/a/zebra', '@nexcorecode/harness-zebra'),
@@ -405,7 +405,7 @@ describe('release families', () => {
   })
 
   it('accepts the harness payload and keeps upstream payloads for vendored packages', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const vendor = releaseFamily('vendor')
     const harness = member('packages/a/library', '@nexcorecode/harness-library')
     const vendored = member('vendor/cordis', '@nexcorecode/cordis')
@@ -416,7 +416,7 @@ describe('release families', () => {
   })
 
   it('requires the installed package payload the staging hook supplies', () => {
-    const dsh = releaseFamily('dsh')
+    const dsh = releaseFamily('nexcorecode')
     const installed = member('apps/cli', '@nexcorecode/harness')
 
     expect(() => { dsh.validatePayload(installed, ['package/lib/index.js', 'package/src/bin.ts']) })
@@ -431,7 +431,7 @@ describe('release families', () => {
   })
 
   it('drives the installed entry only for the family that publishes one', () => {
-    expect(releaseFamily('dsh').installedEntry).toEqual({ packageName: '@nexcorecode/harness', binPath: 'lib/bin.js' })
+    expect(releaseFamily('nexcorecode').installedEntry).toEqual({ packageName: '@nexcorecode/harness', binPath: 'lib/bin.js' })
     expect(releaseFamily('vendor').installedEntry).toBeUndefined()
   })
 

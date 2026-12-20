@@ -314,7 +314,7 @@ describe('release pack CLI', () => {
     write(join(root, 'apps/web/dist/index.html'), '<main></main>')
     writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DSH_CLIENT_COMMIT_HASH: commit }))
 
-    const result = await runPack(root, ['--family', 'dsh', '--concurrency', '8'])
+    const result = await runPack(root, ['--family', 'nexcorecode', '--concurrency', '8'])
 
     expect(result.status).not.toBe(0)
     expect(result.stderr).toContain('@nexcorecode/harness packed no documentation')
@@ -328,7 +328,7 @@ describe('release pack CLI', () => {
       packageFixture(root, 'packages/util/probe', '@nexcorecode/harness-probe', { [section]: { '@nexcorecode/harness-library': '^1.2.3' } })
       write(join(root, 'apps/web/dist/index.html'), '<main></main>')
       writeClientBuildRecord(root, officialClientBuildEnvironment(root, { DSH_CLIENT_COMMIT_HASH: commit }))
-      const result = await runPack(root, ['--family', 'dsh'])
+      const result = await runPack(root, ['--family', 'nexcorecode'])
       expect(result.status).not.toBe(0)
       expect(result.stderr).toContain(`packed ${section}.@nexcorecode/harness-library must equal 1.2.3`)
       expect(existsSync(join(root, 'packed', PUBLISH_ORDER_FILE))).toBe(false)
