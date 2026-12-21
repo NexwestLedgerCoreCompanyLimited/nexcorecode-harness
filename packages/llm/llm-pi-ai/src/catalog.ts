@@ -211,10 +211,11 @@ export function catalogProviderIds(): readonly string[] {
 
 /**
  * Providers whose zero-priced catalog models are free-tier models the OpenCode
- * gateway serves only inside the OpenCode app. Another client — including a
- * harness holding a valid OpenCode API key — is refused with HTTP 403
- * (`FreeTierError`) or 429 (`FreeUsageLimitError`), so those entries cannot be
- * offered here. Their paid pay-as-you-go and Go models stay serviceable.
+ * gateway serves inside the OpenCode app. They stay offered here so the model
+ * picker can list them with a `Free` badge: inference free models may still
+ * work from this client when it presents a free-tier identity, and a refusal
+ * surfaces as the gateway's own error instead of a silently missing model.
+ * Their paid pay-as-you-go and Go models stay serviceable.
  */
 const OPENCODE_FREE_TIER_PROVIDERS: ReadonlySet<string> = new Set(['opencode', 'opencode-go'])
 
@@ -228,16 +229,16 @@ function zeroCost(rates: { input: number; output: number; cacheRead: number; cac
  * free tier is app-only, priced at zero on every rate the catalog records.
  * @param provider - provider route key.
  * @param model - installed catalog entry.
- * @returns whether the catalog must withhold this entry.
+ * @returns whether the entry is a free-tier model.
  */
-function isOpencodeFreeTier(provider: string, model: Model<Api>): boolean {
+export function isOpencodeFreeTier(provider: string, model: Model<Api>): boolean {
   if (!OPENCODE_FREE_TIER_PROVIDERS.has(provider)) return false
   return zeroCost(model.cost) && (model.cost.tiers ?? []).every(zeroCost)
 }
 
 /**
  * Every model the installed pi-ai catalog lists for one served route,
- * indexed by model id, including entries {@link catalogModels} withholds.
+ * indexed by model id.
  */
 function installedCatalogModels(provider: string): Map<string, Model<Api>> {
   if (!catalogProviders().has(provider)) return new Map()
@@ -245,21 +246,14 @@ function installedCatalogModels(provider: string): Map<string, Model<Api>> {
   return new Map(models.map(model => [model.id, model]))
 }
 
-/** Withhold the app-only OpenCode free tier while keeping every other entry. */
-function visibleCatalogModels(provider: string, installed: Map<string, Model<Api>>): Map<string, Model<Api>> {
-  return new Map([...installed].filter(([, model]) => !isOpencodeFreeTier(provider, model)))
-}
-
 /**
- * The installed catalog models for one route, indexed by model id. OpenCode
- * free-tier models are withheld because the OpenCode gateway refuses them
- * outside the OpenCode app; a profile can still name one in an explicit
- * `models` list, whose entries keep the installed defaults.
+ * The installed catalog models for one route, indexed by model id, including
+ * the OpenCode free tier, which selectors show badged as free.
  * @param provider - provider route key.
  * @returns catalog models by id; empty for a route {@link catalogProvider} does not return.
  */
 export function catalogModels(provider: string): Map<string, Model<Api>> {
-  return visibleCatalogModels(provider, installedCatalogModels(provider))
+  return installedCatalogModels(provider)
 }
 
 /**
@@ -903,10 +897,10 @@ export function resolveRouteModels(
 ): RouteCatalog {
   const { provider } = request
   const installed = installedCatalogModels(provider)
-  // The offered catalog withholds app-only OpenCode free-tier entries, while
-  // explicit `models` entries still take their unset defaults from the
-  // installed catalog by id.
-  const defaults = visibleCatalogModels(provider, installed)
+  // The offered catalog keeps every installed entry, including the OpenCode
+  // free tier that selectors badge as free, and explicit `models` entries take
+  // their unset defaults from the installed catalog by id.
+  const defaults = installed
   const providerBaseUrl = catalogProvider(provider)?.baseUrl
   // An absent `models` key and an empty one are the same request: the config
   // schema materializes `[]` for the absent case, and an empty catalog could

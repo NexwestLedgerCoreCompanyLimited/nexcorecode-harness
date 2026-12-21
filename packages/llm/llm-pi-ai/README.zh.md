@@ -102,7 +102,7 @@ pi-ai 提供登录的提供方可以通过 harness 授权 seam 登录：流程�
 
 profile 的 `models` 列表会替换而非扩展路由的已安装目录；每个条目从同 id 已安装模型取未设置字段的默认值，因此把路由收窄到两个模型、修正一个容量或添加比已安装目录更新的模型都是一行编辑。`modelOverrides` 无需该代价即可重塑个别已安装目录模型——修正一个模型，保留其余三十七个——当它与 `models` 列表并存、位于手工声明路由上、或点名目录未描述的模型时会被拒绝，因为静默不变的模型会成为别人日后寻找的拼写错误。
 
-OpenCode 目录路由（`opencode` 与 `opencode-go`）会隐藏所有费率均为零的目录条目：这些是 OpenCode 免费层模型，其网关会在 OpenCode 应用之外拒绝访问，返回 HTTP 403（`FreeTierError`）或 429（`FreeUsageLimitError`），即使其他客户端持有有效的 `OPENCODE_API_KEY`。付费模型仍保留在解析后的目录中，显式 `models` 列表也仍可点名任意模型 id。
+OpenCode 目录路由（`opencode` 与 `opencode-go`）会把所有费率均为零的条目保留在解析后的目录中：这些是 OpenCode 免费层模型，选择器会用 `Free` 徽标标出，避免误选付费模型。OpenCode 网关仍可能在 OpenCode 应用之外拒绝它们，返回 HTTP 403（`FreeTierError`）或 429（`FreeUsageLimitError`），即使其他客户端持有有效的 `OPENCODE_API_KEY`；该拒绝会以网关自身的错误呈现，付费模型仍可正常使用。
 
 ### 带推理（reasoning）与协议兼容运行
 

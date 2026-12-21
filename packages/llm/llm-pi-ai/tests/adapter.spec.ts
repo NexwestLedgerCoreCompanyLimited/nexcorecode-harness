@@ -607,6 +607,26 @@ describe('provider profile lifecycle', () => {
     expect(typeof info.context?.contextWindow).toBe('number')
   })
 
+  it('badges OpenCode free-tier models as free in the selector catalog', async () => {
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    await ctx.plugin(LlmPiAi, { providers: { opencode: {}, openrouter: {} } })
+    const models = await ctx.llm.listModels('opencode')
+    const free = models.filter(model => model.badge !== undefined)
+    expect(free.length).toBeGreaterThan(0)
+    const paid = models.filter(model => model.badge === undefined)
+    expect(paid.length).toBeGreaterThan(0)
+    for (const model of free) {
+      expect(model.badge).toEqual({ text: { en: 'Free', th: 'ฟรี' }, tone: 'success' })
+      const installed = getBuiltinModels('opencode').find(entry => entry.id === model.id)
+      expect(installed?.cost.input).toBe(0)
+      expect(installed?.cost.output).toBe(0)
+    }
+    // The badge is OpenCode's alone: another route's zero-priced entry is unbadged.
+    const openrouter = await ctx.llm.listModels('openrouter')
+    expect(openrouter.find(model => model.id === 'cohere/north-mini-code:free')?.badge).toBeUndefined()
+  })
+
   it('exposes pi-ai model thinking levels verbatim without inventing a provider default', async () => {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)

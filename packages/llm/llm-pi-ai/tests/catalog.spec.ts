@@ -601,7 +601,7 @@ describe('catalog routes with per-model configuration', () => {
     expect(server.paths).toEqual(['/v1/chat/completions', '/v1/chat/completions'])
   })
 
-  it('withholds OpenCode free-tier models that its gateway refuses outside the OpenCode app', () => {
+  it('offers OpenCode free-tier models so selectors can badge them free', () => {
     for (const provider of ['opencode', 'opencode-go'] as const) {
       const installed = getBuiltinModels(provider) as readonly Model<Api>[]
       const freeIds = installed
@@ -611,18 +611,18 @@ describe('catalog routes with per-model configuration', () => {
       expect(freeIds.length).toBeGreaterThan(0)
 
       // Discovery and every profile that keeps the installed model list read
-      // the catalog through this map, so both routes drop only the zero-priced
-      // models while their paid models stay serviceable.
+      // the catalog through this map, so the free models stay selectable
+      // beside the paid ones.
       const offered = [...catalogModels(provider).keys()]
-      expect(offered).toHaveLength(installed.length - freeIds.length)
-      for (const id of freeIds) expect(offered).not.toContain(id)
+      expect(offered).toHaveLength(installed.length)
+      for (const id of freeIds) expect(offered).toContain(id)
 
       const resolved = resolveProfiles({ [provider]: {} }).get(provider)?.piProvider?.getModels() ?? []
       expect(new Set(resolved.map(model => model.id))).toEqual(new Set(offered))
       expect(resolved.length).toBeGreaterThan(0)
 
-      // An explicit `models` entry still resolves the withheld id and takes
-      // its unset fields from the installed catalog entry.
+      // An explicit `models` entry resolves the free id and takes its unset
+      // fields from the installed catalog entry.
       const [freeId] = freeIds
       if (freeId === undefined) throw new Error(`${provider} ships no free-tier model`)
       const explicit = resolveProfiles({ [provider]: { models: [{ id: freeId }] } })
@@ -631,7 +631,7 @@ describe('catalog routes with per-model configuration', () => {
       expect(explicit[0]?.baseUrl).toBe(installed.find(model => model.id === freeId)?.baseUrl)
       expect(explicit[0]?.cost).toEqual(installed.find(model => model.id === freeId)?.cost)
     }
-    // The exclusion is OpenCode's alone: zero-priced entries other routes ship remain.
+    // Zero-priced entries other routes ship stay offered too.
     expect([...catalogModels('openrouter').keys()]).toContain('cohere/north-mini-code:free')
   })
 

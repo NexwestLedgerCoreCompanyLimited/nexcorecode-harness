@@ -101,7 +101,7 @@ describe('catalog-route model discovery', () => {
     await expect(ctx.llm.discoverModels('llm-pi-ai', { provider: 'deepseek' })).resolves.not.toHaveLength(0)
   })
 
-  it('omits OpenCode free-tier models from a catalog-route listing', async () => {
+  it('lists OpenCode free-tier models beside the paid catalog', async () => {
     const ctx = await harness()
     for (const provider of ['opencode', 'opencode-go'] as const) {
       const installed = getBuiltinModels(provider)
@@ -112,12 +112,12 @@ describe('catalog-route model discovery', () => {
       expect(freeIds.size).toBeGreaterThan(0)
 
       const listed = (await ctx.llm.discoverModels('llm-pi-ai', { provider })).map(model => model.id)
-      expect(listed).toHaveLength(installed.length - freeIds.size)
-      for (const id of listed) expect(freeIds.has(id)).toBe(false)
+      expect(listed).toHaveLength(installed.length)
+      for (const id of freeIds) expect(listed).toContain(id)
     }
     const listed = (await ctx.llm.discoverModels('llm-pi-ai', { provider: 'opencode' })).map(model => model.id)
     expect(listed).toContain('claude-sonnet-5')
-    expect(listed).not.toContain('big-pickle')
+    expect(listed).toContain('big-pickle')
   })
 
   it('says where a route the catalog does not describe must get its models', async () => {

@@ -59,6 +59,7 @@ import type { AttachmentStore, ImageAttachmentRef } from '@nexcorecode/harness-a
 import { brandString } from '@nexcorecode/harness-brand'
 import { idleWatchdog, timeoutOf } from '@nexcorecode/harness-timeout'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
+import { isOpencodeFreeTier } from './catalog.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
 import { conversationUpdates, createModels, getSupportedThinkingLevels } from './models.ts'
 import { toStreamChunks } from './stream.ts'
@@ -358,6 +359,9 @@ export class PiAiAdapter extends LlmAdapter {
         id: model.id,
         name: model.name,
         inputModalities: [...model.input],
+        ...isOpencodeFreeTier(provider, model)
+          ? { badge: { text: { en: 'Free', th: 'ฟรี' }, tone: 'success' as const } }
+          : {},
       }))
     })
   }
