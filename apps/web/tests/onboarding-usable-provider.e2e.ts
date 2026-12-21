@@ -130,3 +130,42 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     await assertFixtureInventory(SNAPSHOT_DIR, ['dismissed.expected.md'])
   })
 })
+
+describe.skipIf(MODE === 'record')('web e2e: onboarding hands a user without DeepSeek to Models for another provider', () => {
+  let scaffold: WebScaffold
+  let browser: Browser
+  let page: Page
+  let tripwire: ReturnType<typeof watchConsole>
+
+  beforeAll(async () => {
+    scaffold = await launchWebScaffold({ deepSeekMissingCredential: true })
+    browser = await chromium.launch()
+    page = await browser.newPage({ viewport: { width: 1440, height: 960 }, locale: ZH_BROWSER_LOCALE })
+    tripwire = watchConsole(page)
+    await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
+    await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
+  }, 120_000)
+
+  afterAll(async () => {
+    await browser?.close()
+    await scaffold?.close()
+  })
+
+  it('opens Settings directly on Models when the account choice picks another provider', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-onboarding-other-provider'))
+    const signIn = page.getByRole('dialog', { name: '开始使用', exact: true })
+    await signIn.waitFor({ timeout: 15_000 })
+    await signIn.getByRole('button', { name: '配置其他提供商', exact: true }).click()
+    await signIn.waitFor({ state: 'detached', timeout: 15_000 })
+
+    // `complete()` plus `openSection('models')` must leave Settings open on
+    // Models rather than letting the onboarding overlay close the panel.
+    const settings = page.getByRole('dialog', { name: '设置' })
+    await settings.waitFor({ timeout: 10_000 })
+    await settings.getByRole('button', { name: '添加模型提供商', exact: true }).waitFor({ timeout: 10_000 })
+    expect(await settings.getByRole('textbox', { name: 'API 密钥', exact: true }).count()).toBe(1)
+    expect(await page.locator('#root').evaluate(root => (root as HTMLElement).inert)).toBe(false)
+    expect(tripwire.warnings).toEqual([])
+    expect(tripwire.pageErrors).toEqual([])
+  }, 60_000)
+})

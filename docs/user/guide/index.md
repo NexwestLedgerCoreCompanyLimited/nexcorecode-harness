@@ -6,9 +6,9 @@ Start the Web UI through the [root README](../../../README.md#run); the command 
 
 ## Configure a model
 
-Open **Settings → Models**, enter a [DeepSeek API key](https://platform.deepseek.com/), and save it. The model route becomes usable immediately without restarting the server.
+Open **Settings → Models**, enter a [DeepSeek API key](https://platform.deepseek.com/), and save it. The model route becomes usable immediately without restarting the server. To use another provider or a local/custom endpoint instead, choose **Configure another provider** during onboarding to open the Models page, or open **Settings → Models** yourself.
 
-The [model configuration guide](./providers.md) covers other providers and custom OpenAI-compatible endpoints.
+The [model configuration guide](./providers.md) covers other providers, OpenCode Zen/Go with your own OpenCode key, local runtimes, and custom endpoints. OpenCode's free-tier models are limited to the OpenCode app and are not offered here.
 
 ## Choose a workspace
 

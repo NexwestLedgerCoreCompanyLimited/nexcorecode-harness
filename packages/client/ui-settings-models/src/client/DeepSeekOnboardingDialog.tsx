@@ -59,8 +59,9 @@ function assertNever(_value: never): never {
  * @returns the onboarding modal or null when onboarding needs no intervention.
  */
 export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): ReactNode {
-  const { complete, controller, useModels, useAutomatic, operations, schema, t, renderSlot, explicit = false } = props
+  const { complete, openSection, controller, useModels, useAutomatic, operations, schema, t, renderSlot, explicit = false } = props
   const [apiKey, setApiKey] = useState(explicit)
+  const [busy, setBusy] = useState(false)
   const automaticOnMount = useAutomatic(value => value)
   const [automatic] = useState(automaticOnMount)
   const state = useModels(snapshot => snapshot)
@@ -112,6 +113,14 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
     void controller.load()
   }
 
+  // The step only offers the official DeepSeek route; any other provider or
+  // custom endpoint is configured on the Models page, so hand the user there
+  // instead of leaving the first run with no way to serve a request.
+  const chooseOtherProvider = (): void => {
+    complete()
+    openSection('models')
+  }
+
   const editor = (
     <OnboardingModal title={t('onboardingTitle')}>
       <p className={styles.description}>{t('onboardingDescription')}</p>
@@ -128,6 +137,7 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
           hideTitle
           credentialOnly
           onSubmitCredential={() => { props.track?.('api_key_save_click', {}) }}
+          onBusyChange={setBusy}
           credentialRequired
           autoFocusCredential
           cancelLabelKey="onboardingLater"
@@ -136,7 +146,21 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
           onClose={finishCredential}
         />
       </div>
+      <button
+        type="button"
+        className={styles.otherProvider}
+        disabled={busy}
+        onClick={chooseOtherProvider}
+      >
+        {t('onboardingOtherProvider')}
+      </button>
     </OnboardingModal>
   )
-  return apiKey ? editor : renderSlot('settings.models.sign-in', { complete, useApiKey: () => { setApiKey(true) } }, { fallback: editor })
+  return apiKey
+    ? editor
+    : renderSlot(
+      'settings.models.sign-in',
+      { complete, useApiKey: () => { setApiKey(true) }, useOtherProvider: chooseOtherProvider },
+      { fallback: editor },
+    )
 }

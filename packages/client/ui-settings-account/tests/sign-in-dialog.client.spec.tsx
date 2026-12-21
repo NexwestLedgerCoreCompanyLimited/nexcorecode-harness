@@ -8,12 +8,14 @@ import { en, zh } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 const id = 'login-attempt' as SignInAttemptId
-function dialogProps(attempt: AccountView['attempt'], copy: typeof en | typeof zh = en, colorScheme: 'light' | 'dark' = 'dark') {
+function dialogProps(attempt: AccountView['attempt'], copy: typeof en | typeof zh = en, colorScheme: 'light' | 'dark' = 'dark', useOtherProvider?: () => void) {
   const start = vi.fn(async () => {})
   const cancel = vi.fn(async () => {})
   const close = vi.fn()
   const useApiKey = vi.fn()
-  return { start, cancel, close, useApiKey, colorScheme, t: (key: keyof typeof en) => copy[key],
+  return {
+    start, cancel, close, useApiKey, ...(useOtherProvider === undefined ? {} : { useOtherProvider }), colorScheme,
+    t: (key: keyof typeof en) => copy[key],
     account: { view: { status: 'signed-out' as const, attempt, links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' } }, details: undefined, avatar: undefined, failed: false } }
 }
 function mount(attempt: AccountView['attempt'], copy: typeof en | typeof zh = en, colorScheme: 'light' | 'dark' = 'dark') {
@@ -43,6 +45,19 @@ it.each([en, zh])('shows waiting actions and cancels before dismissing', async (
   expect(props.cancel).toHaveBeenCalledExactlyOnceWith(id)
   expect(props.close).toHaveBeenCalledOnce()
 })
+it('offers another provider only when the caller supplies it and no attempt is active', () => {
+  mount(null)
+  expect(screen.queryByRole('button', { name: en.otherProvider })).toBeNull()
+  cleanup()
+  const useOtherProvider = vi.fn()
+  render(<SignInDialog {...dialogProps(null, en, 'dark', useOtherProvider)} />)
+  fireEvent.click(screen.getByRole('button', { name: en.otherProvider }))
+  expect(useOtherProvider).toHaveBeenCalledOnce()
+  cleanup()
+  render(<SignInDialog {...dialogProps({ id, phase: 'waiting-browser', authorizeUrl: 'https://platform.deepseek.com/dsh/authorize?state=example' }, en, 'dark', useOtherProvider)} />)
+  expect(screen.queryByRole('button', { name: en.otherProvider })).toBeNull()
+})
+
 it('keeps an admitted credential commit open on Escape and close', () => {
   const props = mount({ id, phase: 'committing' })
   fireEvent.keyDown(document, { key: 'Escape' })

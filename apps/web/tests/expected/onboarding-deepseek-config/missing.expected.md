@@ -7,3 +7,4 @@
     - /placeholder: 输入 API 密钥
   - button "稍后配置"
   - button "保存并继续" [disabled]
+  - button "配置其他提供商"

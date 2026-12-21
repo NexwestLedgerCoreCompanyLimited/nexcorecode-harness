@@ -4,6 +4,15 @@ English | [中文](providers.zh.md)
 
 This guide assumes you started the Web UI through the [root README](../../../README.md#run). Model changes take effect on the next request without restarting the server.
 
+## Choose a provider
+
+NexCoreCode Harness does not include provider credits: bring a key or endpoint you already control. The first-run setup offers **Configure another provider**, which closes onboarding and opens **Settings → Models**; you can also open **Settings → Models** at any time.
+
+- **Third-party model providers** use the installed pi-ai catalog. Pick a provider id, enter your own key, and save; the catalog supplies its endpoint, protocol, and model list. Besides providers such as `anthropic`, `openai`, `moonshotai`, and `zai`, the catalog includes OpenCode Zen (`opencode`, pay-as-you-go) and OpenCode Go (`opencode-go`), both using your own OpenCode API key (the native environment variable is `OPENCODE_API_KEY`).
+- **Local runtimes, relays, and company gateways** use **Custom model API** with your own base URL and protocol; see **Add a custom model API** below. Ollama, LM Studio, and vLLM are examples of local servers reached through an OpenAI-compatible endpoint.
+
+OpenCode's free-tier models are limited to the OpenCode app. Its gateway rejects other clients, including NexCoreCode Harness using a valid `OPENCODE_API_KEY`, with HTTP 403 (`FreeTierError`) or 429 (`FreeUsageLimitError`). The Models catalog therefore omits OpenCode's zero-priced entries; use a paid Zen or Go model with your own key, or another provider.
+
 ## Configure DeepSeek
 
 Open **Settings → Models**. The DeepSeek card exposes one API-key field; enter the key and save it.

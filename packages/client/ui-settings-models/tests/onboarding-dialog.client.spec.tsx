@@ -246,6 +246,16 @@ describe('DeepSeekOnboardingDialog', () => {
     expect(h.mutate).not.toHaveBeenCalled()
   })
 
+  it('hands the user to Models settings to configure another provider', async () => {
+    const h = harness()
+    render(<DeepSeekOnboardingDialog {...h.props} />)
+    await screen.findByRole('dialog')
+    fireEvent.click(screen.getByRole('button', { name: en.onboardingOtherProvider }))
+    expect(h.complete).toHaveBeenCalledOnce()
+    expect(h.openSection).toHaveBeenCalledExactlyOnceWith('models')
+    expect(h.set).not.toHaveBeenCalled()
+  })
+
   it('does not block the product when DeepSeek setup is unavailable', async () => {
     for (const h of [
       harness({ describeFailure: 'credentials service is absent' }),
@@ -299,6 +309,17 @@ it('offers account choice before reusing the existing API key editor', async () 
   expect(screen.getByRole('dialog')).toBeTruthy()
   expect(h.complete).not.toHaveBeenCalled()
 })
+it('passes the other-provider escape hatch to the account choice slot', async () => {
+  const h = harness()
+  h.props.renderSlot = (_name, owner: unknown) => (
+    <button onClick={(owner as { useOtherProvider: () => void }).useOtherProvider}>Choose another</button>
+  )
+  render(<DeepSeekOnboardingDialog {...h.props} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Choose another' }))
+  expect(h.complete).toHaveBeenCalledOnce()
+  expect(h.openSection).toHaveBeenCalledExactlyOnceWith('models')
+})
+
 it('explicit account-menu setup reuses the editor without another login choice', async () => {
   const h = harness({ configured: () => true })
   h.props.explicit = true

@@ -6,9 +6,9 @@
 
 ## 配置模型
 
-打开**设置 → 模型**，输入 [DeepSeek API 密钥](https://platform.deepseek.com/)并保存。模型路由会立即可用，不需要重启服务器。
+打开**设置 → 模型**，输入 [DeepSeek API 密钥](https://platform.deepseek.com/)并保存。模型路由会立即可用，不需要重启服务器。如需改用其他提供商或本地/自定义端点，可在引导中选择**配置其他提供商**打开模型页，或自行打开**设置 → 模型**。
 
-[模型配置指南](./providers.zh.md)介绍其他提供方和自定义 OpenAI 兼容端点。
+[模型配置指南](./providers.zh.md)介绍其他提供商、使用自有 OpenCode 密钥的 OpenCode Zen/Go、本地运行时和自定义端点。OpenCode 的免费层模型仅限在 OpenCode 应用内使用，这里不提供。
 
 ## 选择工作区
 

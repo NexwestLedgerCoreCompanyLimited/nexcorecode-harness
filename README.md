@@ -34,6 +34,12 @@ pnpm nexcore web
 
 `pnpm run build` prepares the repository artifacts. `pnpm nexcore web` uses those built artifacts without rebuilding, starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
 
+## Models and providers
+
+NexCoreCode Harness does not include provider credits. Add your own key for DeepSeek, Anthropic, OpenAI, other providers in the installed catalog, or configure a custom OpenAI-compatible endpoint such as Ollama, LM Studio, or vLLM. During first-run onboarding, choose **Configure another provider** to open **Settings → Models** directly. See the [model configuration guide](docs/user/guide/providers.md).
+
+OpenCode Zen (`opencode`) and OpenCode Go (`opencode-go`) work with your own OpenCode API key. OpenCode's free-tier models are limited to the OpenCode app and rejected by its gateway from other clients, so they are not offered in the catalog.
+
 ## Community and support
 
 NexCoreCode Harness does not have public community channels yet.

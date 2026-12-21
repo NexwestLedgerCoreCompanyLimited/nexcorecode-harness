@@ -38,6 +38,12 @@ pnpm nexcore web
 
 `pnpm run build` 会准备仓库产物。`pnpm nexcore web` 会直接使用这些已构建产物，不会重新构建；它默认在 `http://127.0.0.1:3080` 启动 Web UI，本机启动时还会用默认浏览器打开页面。通过 SSH 启动时只打印宿主机 URL，因为本地转发地址由 SSH 客户端或编辑器持有。传入 `--no-open` 可仅运行服务器而不打开浏览器。详见 [Web UI 指南](docs/user/guide/index.zh.md)。
 
+## 模型与提供商
+
+NexCoreCode Harness 不附带提供商额度。请添加自己的 DeepSeek、Anthropic、OpenAI 或已安装目录中其他提供商的密钥，或配置自定义 OpenAI 兼容端点（例如 Ollama、LM Studio 或 vLLM）。首次运行引导时选择**配置其他提供商**，即可直接打开**设置 → 模型**。详见[模型配置指南](docs/user/guide/providers.zh.md)。
+
+OpenCode Zen（`opencode`）与 OpenCode Go（`opencode-go`）可使用你自己的 OpenCode API 密钥。OpenCode 的免费层模型仅限在 OpenCode 应用内使用，其网关会拒绝其他客户端，因此本目录不提供这些模型。
+
 ## 社区与支持
 
 NexCoreCode Harness 目前还没有公开的社区渠道。

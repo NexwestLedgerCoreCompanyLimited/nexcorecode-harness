@@ -601,6 +601,40 @@ describe('catalog routes with per-model configuration', () => {
     expect(server.paths).toEqual(['/v1/chat/completions', '/v1/chat/completions'])
   })
 
+  it('withholds OpenCode free-tier models that its gateway refuses outside the OpenCode app', () => {
+    for (const provider of ['opencode', 'opencode-go'] as const) {
+      const installed = getBuiltinModels(provider) as readonly Model<Api>[]
+      const freeIds = installed
+        .filter(model => model.cost.input === 0 && model.cost.output === 0
+          && model.cost.cacheRead === 0 && model.cost.cacheWrite === 0)
+        .map(model => model.id)
+      expect(freeIds.length).toBeGreaterThan(0)
+
+      // Discovery and every profile that keeps the installed model list read
+      // the catalog through this map, so both routes drop only the zero-priced
+      // models while their paid models stay serviceable.
+      const offered = [...catalogModels(provider).keys()]
+      expect(offered).toHaveLength(installed.length - freeIds.length)
+      for (const id of freeIds) expect(offered).not.toContain(id)
+
+      const resolved = resolveProfiles({ [provider]: {} }).get(provider)?.piProvider?.getModels() ?? []
+      expect(new Set(resolved.map(model => model.id))).toEqual(new Set(offered))
+      expect(resolved.length).toBeGreaterThan(0)
+
+      // An explicit `models` entry still resolves the withheld id and takes
+      // its unset fields from the installed catalog entry.
+      const [freeId] = freeIds
+      if (freeId === undefined) throw new Error(`${provider} ships no free-tier model`)
+      const explicit = resolveProfiles({ [provider]: { models: [{ id: freeId }] } })
+        .get(provider)?.piProvider?.getModels() ?? []
+      expect(explicit.map(model => model.id)).toEqual([freeId])
+      expect(explicit[0]?.baseUrl).toBe(installed.find(model => model.id === freeId)?.baseUrl)
+      expect(explicit[0]?.cost).toEqual(installed.find(model => model.id === freeId)?.cost)
+    }
+    // The exclusion is OpenCode's alone: zero-priced entries other routes ship remain.
+    expect([...catalogModels('openrouter').keys()]).toContain('cohere/north-mini-code:free')
+  })
+
   it('keeps each model its own endpoint when the catalog route declares none', () => {
     // `opencode` ships no provider-level endpoint: the address lives on every
     // catalog model, so the route resolves without any configured baseURL.
@@ -880,7 +914,7 @@ describe('compat switches', () => {
   })
 
   it('skips models of other protocols on a mixed route instead of failing them', () => {
-    const catalog = getBuiltinModels('opencode') as readonly Model<Api>[]
+    const catalog = [...catalogModels('opencode').values()]
     const completions = catalog.find(model => model.api === 'openai-completions')
     const responses = catalog.find(model => model.api === 'openai-responses')
     if (completions === undefined || responses === undefined) throw new Error('opencode ships no mixed catalog')
@@ -959,7 +993,7 @@ describe('compat switches', () => {
   })
 
   it('lands each route switch only on the models whose protocol declares it', () => {
-    const catalog = getBuiltinModels('opencode') as readonly Model<Api>[]
+    const catalog = [...catalogModels('opencode').values()]
     const completions = catalog.find(model => model.api === 'openai-completions')
     const responses = catalog.find(model => model.api === 'openai-responses')
     if (completions === undefined || responses === undefined) throw new Error('opencode ships no mixed catalog')

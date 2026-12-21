@@ -32,7 +32,16 @@ declare module '@nexcorecode/harness-client-ui-slots' {
      */
     'settings.models.provider-card': { kind: 'keyed'; scope: 'root'; owner: ProviderCardExtrasOwnerProps }
     /** Optional account login choice before the credential editor. */
-    'settings.models.sign-in': { kind: 'single'; scope: 'root'; owner: { complete: () => void; useApiKey: () => void } }
+    'settings.models.sign-in': {
+      kind: 'single'
+      scope: 'root'
+      owner: {
+        complete: () => void
+        useApiKey: () => void
+        /** Complete the step and open Models so another provider or custom endpoint can be configured. */
+        useOtherProvider: () => void
+      }
+    }
     /**
      * Ordered extension area after the provider rows and the add controls.
      * Without a registrant the area renders nothing.

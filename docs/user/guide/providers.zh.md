@@ -4,6 +4,15 @@
 
 本指南假定你已按照[根 README](../../../README.zh.md#run)启动 Web UI。模型变更会在下一次请求时生效，不需要重启服务器。
 
+## 选择提供商
+
+NexCoreCode Harness 不附带提供商额度：请使用你自己的密钥或端点。首次运行引导提供**配置其他提供商**，点击后会结束引导并打开**设置 → 模型**；你也可以随时打开**设置 → 模型**。
+
+- **第三方模型提供商**使用已安装的 pi-ai 目录。选择提供商 id、输入自己的密钥并保存，目录会提供端点、协议与模型列表。除 `anthropic`、`openai`、`moonshotai`、`zai` 等提供商外，目录还包含 OpenCode Zen（`opencode`，按量付费）与 OpenCode Go（`opencode-go`），两者都使用你自己的 OpenCode API 密钥（原生环境变量为 `OPENCODE_API_KEY`）。
+- **本地运行时、中转站与公司网关**使用**自定义模型 API**，填写自己的基础 URL 与协议；见下文**添加自定义模型 API**。Ollama、LM Studio 与 vLLM 都是可通过 OpenAI 兼容端点连接的本地服务器示例。
+
+OpenCode 的免费层模型仅限在 OpenCode 应用内使用。其网关会拒绝其他客户端，包括携带有效 `OPENCODE_API_KEY` 的 NexCoreCode Harness，返回 HTTP 403（`FreeTierError`）或 429（`FreeUsageLimitError`）。因此模型目录会隐藏 OpenCode 的零价格条目；请配合自己的密钥使用付费的 Zen 或 Go 模型，或改用其他提供商。
+
 ## 配置 DeepSeek
 
 打开**设置 → 模型**。DeepSeek 卡片提供一个 API 密钥字段；输入密钥并保存。

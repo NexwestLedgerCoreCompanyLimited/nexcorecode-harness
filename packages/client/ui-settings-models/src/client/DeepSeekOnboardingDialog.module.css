@@ -9,6 +9,36 @@
   margin-top: 24px;
 }
 
+.otherProvider {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .otherProvider:hover:not(:disabled) {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.otherProvider:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+.otherProvider:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 @media (max-width: 560px) {
   .editor {
     margin-top: 20px;
