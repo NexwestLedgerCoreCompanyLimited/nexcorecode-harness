@@ -5,6 +5,7 @@ All notable changes for `NexwestLedgerCoreCompanyLimited/nexcorecode-harness` ar
 ## Unreleased
 
 ### Added
+- `@nexcorecode/harness-llm-acp-cli`: an LLM adapter that drives a locally installed CLI agent over the Agent Client Protocol as a hidden subprocess. It lists the models the CLI offers (free-tier entries included, badged `Free`), forwards the conversation as one prompt, and lets the child borrow this harness's tools through a localhost MCP endpoint, so permissions, timeouts, and cancellation stay the harness's. Mounted dormant in the base bundle; routes come from a `llm-acp-cli:` settings section.
 - First-run onboarding now offers **Configure another provider**, which completes the onboarding step and opens **Settings → Models** so users can configure a third-party provider or custom endpoint with their own credentials.
 - Documentation for bring-your-own-provider setup, including OpenCode Zen (`opencode`) and OpenCode Go (`opencode-go`) with a user's own `OPENCODE_API_KEY`, and local or custom OpenAI-compatible endpoints.
 

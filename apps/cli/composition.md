@@ -62,6 +62,8 @@ flowchart LR
   cfg --> plugin_dsh_base_credentials
   plugin_dsh_base_llm_pi_ai["llm-pi-ai<br/>@nexcorecode/harness-llm-pi-ai"]
   cfg --> plugin_dsh_base_llm_pi_ai
+  plugin_dsh_base_llm_acp_cli["llm-acp-cli<br/>@nexcorecode/harness-llm-acp-cli"]
+  cfg --> plugin_dsh_base_llm_acp_cli
   plugin_dsh_base_session_persistence_jsonl["session-persistence-jsonl<br/>@nexcorecode/harness-session-persistence-jsonl"]
   cfg --> plugin_dsh_base_session_persistence_jsonl
   plugin_dsh_base_attachment_local["attachment-local<br/>@nexcorecode/harness-attachment-local"]
@@ -241,6 +243,7 @@ flowchart LR
 | `deepseek-auth` | `@nexcorecode/harness-deepseek-auth` |
 | `credentials` | `@nexcorecode/harness-credentials-local` |
 | `llm-pi-ai` | `@nexcorecode/harness-llm-pi-ai` |
+| `llm-acp-cli` | `@nexcorecode/harness-llm-acp-cli` |
 | `session-persistence-jsonl` | `@nexcorecode/harness-session-persistence-jsonl` |
 | `attachment-local` | `@nexcorecode/harness-attachment-local` |
 | `session-query-sqlite` | `@nexcorecode/harness-session-query-sqlite` |

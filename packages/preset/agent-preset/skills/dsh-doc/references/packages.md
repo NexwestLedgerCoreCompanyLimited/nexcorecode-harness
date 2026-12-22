@@ -342,6 +342,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@nexcorecode/harness-deepseek-llm-api-extensions` | no | Additive request-field registry for the official DeepSeek LLM API adapter |
 | `@nexcorecode/harness-llm` | no | Provider-neutral LLM service interface for the NexCoreCode Harness |
+| `@nexcorecode/harness-llm-acp-cli` | yes | LLM seam adapter that drives a local CLI agent over the Agent Client Protocol as a hidden subprocess |
 | `@nexcorecode/harness-llm-deepseek-account` | yes | DeepSeek account provider authentication and discovery |
 | `@nexcorecode/harness-llm-deepseek-api-key` | yes | DeepSeek api-key provider authentication and discovery |
 | `@nexcorecode/harness-llm-pi-ai` | yes | pi-ai-backed DeepSeek adapter for the NexCoreCode Harness LLM seam (design-verification twin of dsh-llm-deepseek) |

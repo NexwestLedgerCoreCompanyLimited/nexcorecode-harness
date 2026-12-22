@@ -72,6 +72,7 @@
     "@nexcorecode/harness-llm-deepseek-account": "workspace:*",
     "@nexcorecode/harness-llm-deepseek-api-key": "workspace:*",
     "@nexcorecode/harness-llm-pi-ai": "workspace:*",
+    "@nexcorecode/harness-llm-acp-cli": "workspace:*",
     "@nexcorecode/harness-llm-retry": "workspace:*",
     "@nexcorecode/harness-mcp-resources": "workspace:*",
     "@nexcorecode/harness-otel": "workspace:*",

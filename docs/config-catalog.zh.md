@@ -2135,6 +2135,68 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@nexcorecode/harness-linear -->
 
+<!-- BEGIN GENERATED config-catalog:@nexcorecode/harness-llm-acp-cli -->
+<a id="nexcorecodeharness-llm-acp-cli"></a>
+
+## `@nexcorecode/harness-llm-acp-cli`
+
+- `inject`: `llm` · `subprocess`
+- `source`: [`packages/llm/llm-acp-cli/src/config.ts:67`](../packages/llm/llm-acp-cli/src/config.ts)
+
+```ts config-catalog
+/** Plugin config: one profile per provider route. */
+export interface Config {
+  /**
+   * Provider routes by key. Each key is the route name a request selects with
+   * `GenerateOptions.provider`, and its value names the local CLI that serves
+   * it. Empty mounts the adapter with zero routes.
+   */
+  providers?: Record<string, AcpCliProviderProfile>
+}
+
+/** One provider route served by a local CLI agent. */
+export interface AcpCliProviderProfile {
+  /** Human-readable provider name for selectors; the route key when absent. */
+  displayName?: string
+  /** The executable to spawn (default `opencode`). */
+  command?: string
+  /** Arguments passed to {@link command} (default `['acp']`). */
+  args?: string[]
+  /**
+   * Working directory for the child process and its ACP session. Absent uses
+   * the launching process's directory, so the child sees the same workspace.
+   */
+  cwd?: string
+  /**
+   * Model id the child session starts with, matched against the session's
+   * `model` config option values (`provider/model`). Absent keeps the child's
+   * own default.
+   */
+  model?: string
+  /**
+   * How to auto-answer the child's permission prompts: `reject` (default)
+   * declines every prompt, `allow` selects the first allow option. No prompt is
+   * surfaced to a human.
+   */
+  permission?: AcpPermissionPolicy
+  /**
+   * Extra environment variables for the child, forwarded on top of a
+   * credential-scrubbed copy of the parent env.
+   */
+  env?: Record<string, string>
+  /** Grace period (ms) for the child's EOF-driven quiesce on teardown. */
+  disposeEofGraceMs?: number
+  /** Termination-escalation grace (ms) after the EOF window. */
+  disposeGraceMs?: number
+  /** Bound (ms) on one CLI round trip (spawn, initialize, session/new). */
+  startupTimeoutMs?: number
+}
+
+/** How the adapter answers the child's `session/request_permission` prompts. */
+export type AcpPermissionPolicy = 'allow' | 'reject'
+```
+<!-- END GENERATED config-catalog:@nexcorecode/harness-llm-acp-cli -->
+
 <!-- BEGIN GENERATED config-catalog:@nexcorecode/harness-llm-deepseek-account -->
 <a id="nexcorecodeharness-llm-deepseek-account"></a>
 

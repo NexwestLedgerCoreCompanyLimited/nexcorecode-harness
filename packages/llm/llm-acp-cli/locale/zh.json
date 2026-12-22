@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ACP CLI 模型适配",
+    "description": "通过 Agent Client Protocol 驱动本地 CLI 代理（隐藏子进程）的 LLM 适配器。"
+  }
+}

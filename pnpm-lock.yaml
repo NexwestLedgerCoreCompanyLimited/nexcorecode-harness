@@ -2662,6 +2662,9 @@ importers:
       '@nexcorecode/harness-llm':
         specifier: workspace:*
         version: link:../../llm/llm
+      '@nexcorecode/harness-llm-acp-cli':
+        specifier: workspace:*
+        version: link:../../llm/llm-acp-cli
       '@nexcorecode/harness-llm-deepseek-account':
         specifier: workspace:*
         version: link:../../llm/llm-deepseek-account
@@ -14767,6 +14770,43 @@ importers:
       '@nexcorecode/harness-package-manifest':
         specifier: workspace:*
         version: link:../../util/package-manifest
+
+  packages/llm/llm-acp-cli:
+    dependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.4.0
+        version: 1.4.0(zod@4.6.6)
+      '@modelcontextprotocol/node':
+        specifier: 2.0.0
+        version: 2.0.0(@modelcontextprotocol/server@2.2.0)(hono@4.13.7)
+      '@modelcontextprotocol/server':
+        specifier: 2.2.0
+        version: 2.2.0
+      '@nexcorecode/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@nexcorecode/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@nexcorecode/cordis-plugin-loader':
+        specifier: workspace:~
+        version: link:../../../vendor/loader
+      '@nexcorecode/harness-llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@nexcorecode/harness-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@nexcorecode/harness-subprocess-local':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess-local
+      '@nexcorecode/harness-timeout':
+        specifier: workspace:*
+        version: link:../../util/timeout
+      '@nexcorecode/harness-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/llm/llm-deepseek:
     dependencies:

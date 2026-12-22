@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-acp-cli/README.md
+/:
+  en: 823b95be6fde4001
+  zh: 9bc2db1f06121805
+/nexcorecode-harness-llm-acp-cli:
+  en: 04c90a866d700834
+  zh: a676a128377f8cb2
+/nexcorecode-harness-llm-acp-cli/summary:
+  en: b0d9e9f6b7ade12d
+  zh: a32d34262db8e573
+/nexcorecode-harness-llm-acp-cli/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: 44ebe7ceeda3dff6
+/nexcorecode-harness-llm-acp-cli/use-this-package:
+  en: 6910acc880e8a9a7
+  zh: 0d11e4cfd393b9a0
+/nexcorecode-harness-llm-acp-cli/use-this-package/requirements:
+  en: b139184b69c34ed1
+  zh: 92888a71f84fe752
+/nexcorecode-harness-llm-acp-cli/use-this-package/configure-one-route:
+  en: 8df2f9f59000e80b
+  zh: 0fa16fd777e5cf83
+/nexcorecode-harness-llm-acp-cli/understand-the-implementation:
+  en: a3c3fc33aabf667b
+  zh: 24036af65cb051eb
+/nexcorecode-harness-llm-acp-cli/further-exploration:
+  en: 8484516783912cd2
+  zh: ab382882d5941732
+/nexcorecode-harness-llm-acp-cli/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/nexcorecode-harness-llm-acp-cli/model-experience/provider-request-through-a-cli-child:
+  en: d43372498a8d1a04
+  zh: 4c78b6313f6fded5
+/nexcorecode-harness-llm-acp-cli/model-experience/provider-request-through-a-cli-child/what-the-model-sees:
+  en: 4159169728faa559
+  zh: d6e85773879dac24
+/nexcorecode-harness-llm-acp-cli/model-experience/provider-request-through-a-cli-child/token-effect:
+  en: c0bde1dd3541f3fa
+  zh: f9f2510d387f54dc
+/nexcorecode-harness-llm-acp-cli/model-experience/provider-request-through-a-cli-child/kv-cache-effect:
+  en: 3c32437f64120627
+  zh: 65492783b3b5754e
+/nexcorecode-harness-llm-acp-cli/known-limitations-and-deferred-work:
+  en: 02e158acf7c5ac40
+  zh: 72b2e55b3eff0a16
+/nexcorecode-harness-llm-acp-cli/known-limitations-and-deferred-work/dev-note:
+  en: 97b0b042028393a9
+  zh: 9e81a23922a662f6

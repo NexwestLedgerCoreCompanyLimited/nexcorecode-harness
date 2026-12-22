@@ -139,6 +139,14 @@
     - id: llm-pi-ai
       name: '@nexcorecode/harness-llm-pi-ai'
 
+    # The local-CLI twin, mounted dormant: zero routes until a `llm-acp-cli:`
+    # settings section names a CLI command per provider. It then drives that
+    # CLI over Agent Client Protocol as a hidden subprocess, listing the models
+    # the CLI itself offers (free-tier entries included) and borrowing this
+    # harness's tools over a localhost MCP endpoint.
+    - id: llm-acp-cli
+      name: '@nexcorecode/harness-llm-acp-cli'
+
     - id: session-persistence-jsonl
       name: '@nexcorecode/harness-session-persistence-jsonl'
       config:

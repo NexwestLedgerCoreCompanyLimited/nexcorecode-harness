@@ -519,6 +519,7 @@
       "@nexcorecode/harness-lazy-require": ["./packages/util/lazy-require/src"],
       "@nexcorecode/harness-linear": ["./packages/connector/linear/src"],
       "@nexcorecode/harness-llm": ["./packages/llm/llm/src"],
+      "@nexcorecode/harness-llm-acp-cli": ["./packages/llm/llm-acp-cli/src"],
       "@nexcorecode/harness-llm-deepseek": ["./packages/llm/llm-deepseek/src"],
       "@nexcorecode/harness-llm-deepseek-account": ["./packages/llm/llm-deepseek-account/src"],
       "@nexcorecode/harness-llm-deepseek-api-key": ["./packages/llm/llm-deepseek-api-key/src"],
