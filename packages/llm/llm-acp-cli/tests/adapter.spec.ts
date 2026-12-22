@@ -84,10 +84,63 @@ describe('acp cli adapter', () => {
     ])
   })
 
+  it('serves the harness tools to the child over the MCP bridge', async () => {
+    const ctx = await mount({ MOCK_TOOL: '1', MOCK_TEXT: 'answer' })
+    // The child calls `echo` back through the bridge; the harness executor
+    // answers it, and the child's text carries the tool result.
+    const executed: { name: string; args: string }[] = []
+    const adapter = new AcpCliAdapter({
+      routes: () => new Map([['opencode-cli', {
+        profile: resolveProfile('opencode-cli', {
+          command: process.execPath,
+          args: [mockServer],
+          env: { MOCK_TOOL: '1', MOCK_TEXT: 'answer' },
+        }),
+        models: new Map(),
+      }]]),
+      spawn: spec => ctx.subprocess.spawn(spec),
+      streamIdleTimeoutMs: 60_000,
+      executeTool: async (name, args) => {
+        executed.push({ name, args })
+        return `echoed ${(JSON.parse(args) as { value: string }).value}`
+      },
+    })
+    const assembler = new BlockAssembler()
+    const tools = [{
+      name: 'echo',
+      description: 'Echo a value back.',
+      parameters: { type: 'object', properties: { value: { type: 'string' } }, required: ['value'] },
+    }]
+    for await (const chunk of adapter.stream({ ...request(), tools })) assembler.push(chunk)
+    const message = assembler.message({ provider: 'opencode-cli', model: 'mock/free-model' })
+    expect(executed).toEqual([{ name: 'echo', args: '{"value":"bridged"}' }])
+    expect(message.content).toEqual([{ type: 'text', text: 'answer tool:echoed bridged' }])
+  })
+
   it('maps a max-tokens stop', async () => {
     const ctx = await mount({ MOCK_STOP: 'max_tokens' })
     const { finish } = await collect(ctx.llm.stream(request()))
     expect(finish).toEqual({ kind: 'max-tokens' })
+  })
+
+  it('settles aborted when the caller cancels mid-stream', async () => {
+    const ctx = await mount({ MOCK_HANG: '1', MOCK_TEXT: 'partial answer' })
+    const controller = new AbortController()
+    const assembler = new BlockAssembler()
+    let sawText = false
+    for await (const chunk of ctx.llm.stream({ ...request(), signal: controller.signal })) {
+      assembler.push(chunk)
+      if (chunk.type === 'text-delta') {
+        sawText = true
+        // Cancel only after the child's first chunk, so this proves the
+        // in-flight stream settles rather than the request being refused.
+        controller.abort()
+      }
+    }
+    expect(sawText).toBe(true)
+    expect(assembler.finish).toMatchObject({ kind: 'aborted' })
+    expect(assembler.message({ provider: 'opencode-cli', model: 'mock/free-model' }).content)
+      .toEqual([{ type: 'text', text: 'partial answer' }])
   })
 
   it('lists the models the child advertised', async () => {

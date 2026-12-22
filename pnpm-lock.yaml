@@ -14786,6 +14786,9 @@ importers:
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
     devDependencies:
+      '@modelcontextprotocol/client':
+        specifier: 2.2.0
+        version: 2.2.0
       '@nexcorecode/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis

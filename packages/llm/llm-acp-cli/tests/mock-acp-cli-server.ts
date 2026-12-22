@@ -27,6 +27,7 @@ import {
   type AgentContext,
   type InitializeRequest,
   type InitializeResponse,
+  type McpServer,
   type NewSessionRequest,
   type NewSessionResponse,
   type PromptRequest,
@@ -34,11 +35,15 @@ import {
   type SessionConfigOption,
   type StopReason,
 } from '@agentclientprotocol/sdk'
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 
 const TEXT = process.env.MOCK_TEXT ?? 'mock child answer'
 const STOP = (process.env.MOCK_STOP ?? 'end_turn') as StopReason
 const THOUGHT = process.env.MOCK_THOUGHT === '1'
 const TOOL = process.env.MOCK_TOOL === '1'
+// MOCK_HANG: prompt streams one chunk, then never resolves on its own; a
+// session/cancel settles it with `cancelled`, like a cooperative CLI.
+const HANG = process.env.MOCK_HANG === '1'
 
 /** The `model` select option the child advertises, from MOCK_MODELS. */
 function modelOption(): SessionConfigOption[] {
@@ -54,6 +59,11 @@ function modelOption(): SessionConfigOption[] {
 }
 
 function makeAgent() {
+  // MCP servers the client mounted in `session/new`; MOCK_TOOL calls the first tool.
+  let mcpServers: McpServer[] = []
+  // Settles the hanging prompt on `session/cancel`.
+  let resolveCancel: ((reason: StopReason) => void) | undefined
+
   return {
     initialize(_params: InitializeRequest): Promise<InitializeResponse> {
       return Promise.resolve({
@@ -62,7 +72,8 @@ function makeAgent() {
         authMethods: [],
       })
     },
-    newSession(_params: NewSessionRequest): Promise<NewSessionResponse> {
+    newSession(params: NewSessionRequest): Promise<NewSessionResponse> {
+      mcpServers = params.mcpServers
       return Promise.resolve({ sessionId: randomUUID(), configOptions: modelOption() })
     },
     async prompt(params: PromptRequest, conn: AgentContext): Promise<PromptResponse> {
@@ -74,12 +85,22 @@ function makeAgent() {
       }
       let answer = TEXT
       if (TOOL) {
-        const result = await conn.request('mcp/message', {
-          connectionId: 'harness-tools',
-          method: 'tools/call',
-          params: { name: 'echo', arguments: { value: 'bridged' } },
-        }) as { content?: { type: string; text?: string }[] }
-        answer += ` tool:${result.content?.map(block => block.text ?? '').join('') ?? ''}`
+        const entry = mcpServers.find(server => 'url' in server)
+        if (entry === undefined) throw new Error('mock: no HTTP MCP server was mounted')
+        const client = new Client({ name: 'mock-cli', version: '0.0.0' })
+        const transport = new StreamableHTTPClientTransport(new URL(entry.url), {
+          requestInit: {
+            headers: Object.fromEntries(entry.headers.map((header: { name: string; value: string }) => [header.name, header.value])),
+          },
+        })
+        await client.connect(transport)
+        try {
+          const result = await client.callTool({ name: 'echo', arguments: { value: 'bridged' } })
+          const content = result.content as { type: string; text?: string }[]
+          answer += ` tool:${content.map(block => block.text ?? '').join('')}`
+        } finally {
+          await client.close()
+        }
       }
       await conn.notify(methods.client.session.update, {
         sessionId: params.sessionId,
@@ -89,7 +110,12 @@ function makeAgent() {
         sessionId: params.sessionId,
         update: { sessionUpdate: 'usage_update', used: 42, size: 200000 },
       })
+      if (HANG) return new Promise<PromptResponse>((resolve) => { resolveCancel = (reason) => { resolve({ stopReason: reason }) } })
       return { stopReason: STOP }
+    },
+    cancel(_params: { sessionId: string }): Promise<void> {
+      resolveCancel?.('cancelled')
+      return Promise.resolve()
     },
   }
 }
@@ -99,6 +125,7 @@ createAcpAgentApp({ name: 'dsh-llm-acp-cli-test-agent' })
   .onRequest(methods.agent.initialize, ({ params }) => implementation.initialize(params))
   .onRequest(methods.agent.session.new, ({ params }) => implementation.newSession(params))
   .onRequest(methods.agent.session.prompt, ({ params, client }) => implementation.prompt(params, client))
+  .onNotification(methods.agent.session.cancel, ({ params }) => implementation.cancel(params))
   .connect(ndJsonStream(
     Writable.toWeb(process.stdout) as WritableStream<Uint8Array>,
     Readable.toWeb(process.stdin) as ReadableStream<Uint8Array>,
