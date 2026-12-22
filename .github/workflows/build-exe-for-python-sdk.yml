@@ -396,7 +396,8 @@ jobs:
           & "${{ steps.smoke-venv-windows.outputs.python }}" -I "$env:GITHUB_WORKSPACE\python\sdk\tests\run_installed_commands.py"
           if ($LASTEXITCODE -ne 0) { throw "Installed-wheel native command tests failed with exit code $LASTEXITCODE" }
 
-      - name: Preflight installed-wheel real API test (POSIX)
+      - name: Check installed-wheel real API availability (POSIX)
+        id: live-api-posix
         if: >-
           inputs.ci
           && runner.os != 'Windows'
@@ -407,12 +408,18 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY_EXTERNAL }}
         run: |
           set -euo pipefail
-          if [ -z "${DEEPSEEK_API_KEY:-}" ]; then
-            echo "::error::DEEPSEEK_API_KEY_EXTERNAL is empty; the installed-wheel real API test cannot self-skip."
-            exit 1
+          # A repo without the secret (or a fork run) skips the live test
+          # instead of failing: the key is an optional external dependency,
+          # and the deterministic keyless obligations still gate this build.
+          if [ -n "${DEEPSEEK_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DEEPSEEK_API_KEY_EXTERNAL is not set; skipping the installed-wheel real API test."
           fi
 
-      - name: Preflight installed-wheel real API test (Windows)
+      - name: Check installed-wheel real API availability (Windows)
+        id: live-api-windows
         if: >-
           inputs.ci
           && runner.os == 'Windows'
@@ -424,13 +431,17 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY_EXTERNAL }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:DEEPSEEK_API_KEY)) {
-            throw 'DEEPSEEK_API_KEY_EXTERNAL is empty; the installed-wheel real API test cannot self-skip.'
+            "available=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            Write-Host "::notice::DEEPSEEK_API_KEY_EXTERNAL is not set; skipping the installed-wheel real API test."
+          } else {
+            "available=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           }
 
       - name: Run installed-wheel real API black-box test (POSIX)
         if: >-
           inputs.ci
           && runner.os != 'Windows'
+          && steps.live-api-posix.outputs.available == 'true'
           && (github.event_name != 'pull_request'
               || !(github.event.pull_request.head.repo.fork
                    || github.event.pull_request.user.login == 'dependabot[bot]'))
@@ -451,6 +462,7 @@ jobs:
         if: >-
           inputs.ci
           && runner.os == 'Windows'
+          && steps.live-api-windows.outputs.available == 'true'
           && (github.event_name != 'pull_request'
               || !(github.event.pull_request.head.repo.fork
                    || github.event.pull_request.user.login == 'dependabot[bot]'))

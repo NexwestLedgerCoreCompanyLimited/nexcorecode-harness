@@ -10,6 +10,7 @@ All notable changes for `NexwestLedgerCoreCompanyLimited/nexcorecode-harness` ar
 - Documentation for bring-your-own-provider setup, including OpenCode Zen (`opencode`) and OpenCode Go (`opencode-go`) with a user's own `OPENCODE_API_KEY`, and local or custom OpenAI-compatible endpoints.
 
 ### Fixed
+- The installed-wheel real API CI step now skips when `DEEPSEEK_API_KEY_EXTERNAL` is absent instead of failing the build, so forks and repos without the secret stay green while the deterministic keyless obligations still gate.
 - OpenCode free-tier models now appear in the model selector with a **Free** badge instead of being filtered out of the installed pi-ai catalog. The OpenCode gateway may still refuse those zero-priced entries outside the OpenCode app with HTTP 403 (`FreeTierError`) or 429 (`FreeUsageLimitError`) even with a valid API key, and that refusal now surfaces as the gateway's error; paid Zen and Go models remain available.
 - Raised `@yao-pkg/pkg` SEA Brotli compression quality from `6` to `10` (`patches/@yao-pkg__pkg@6.21.0.patch`) to shrink bundled Python runtime wheels below PyPI's 100 MB per-file limit without relaxing `scripts/build-python-release.py`'s size gate.
 - Removed unsupported `node24-macos-x64` targets from the Python SDK runtime, `ssh-helper`, CI workflows, `.gitlab-ci.yml`, `python/sdk-runtime/platforms.json`, and related tests/docs, with explicit errors referencing upstream Node.js SEA incompatibility (`nodejs/node#62893`, `nodejs/node#63181`).

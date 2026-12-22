@@ -115,12 +115,16 @@ describe('master-only platform scheduling', () => {
       '${{ !inputs.release }}',
     )
     const build = builder.jobs.build!
-    const preflight = build.steps!.find(step => step.name === 'Preflight installed-wheel real API test (POSIX)')!
+    const preflight = build.steps!.find(step => step.name === 'Check installed-wheel real API availability (POSIX)')!
     expect(preflight.if).toContain('inputs.ci')
     expect(preflight.if).toContain("github.event_name != 'pull_request'")
     expect(preflight.if).toContain('github.event.pull_request.head.repo.fork')
     expect(preflight.if).toContain("github.event.pull_request.user.login == 'dependabot[bot]'")
-    expect(preflight.run).toContain('exit 1')
+    // A missing secret skips the live test; it never fails the build.
+    expect(preflight.run).toContain('available=false')
+    expect(preflight.run).not.toContain('exit 1')
+    const live = build.steps!.find(step => step.name === 'Run installed-wheel real API black-box test (POSIX)')!
+    expect(live.if).toContain("steps.live-api-posix.outputs.available == 'true'")
   })
 
   it('runs Wine once on hosted master CI and seeds its own apt cache', () => {
