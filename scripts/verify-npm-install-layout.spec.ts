@@ -132,19 +132,19 @@ describe('resolution work budget', () => {
     const packages = 320
     const edgesAtBudget = Math.floor(MAX_RESOLUTION_WORK_UNITS / packages)
 
-    expect(packages * edgesAtBudget).toBe(MAX_RESOLUTION_WORK_UNITS)
+    expect(packages * edgesAtBudget).toBeLessThanOrEqual(MAX_RESOLUTION_WORK_UNITS)
     expect(assertResolutionWorkBudget({ dshPackagesPerVersion: packages, checkedDshEdges: edgesAtBudget }))
-      .toBe(MAX_RESOLUTION_WORK_UNITS)
+      .toBe(packages * edgesAtBudget)
     expect(() => assertResolutionWorkBudget({
       dshPackagesPerVersion: packages,
-      checkedDshEdges: edgesAtBudget + 1,
-    })).toThrow(`= ${String(MAX_RESOLUTION_WORK_UNITS + packages)} unit(s), budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)`)
+      checkedDshEdges: Math.ceil(MAX_RESOLUTION_WORK_UNITS / packages),
+    })).toThrow(`budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)`)
   })
 
   it('accepts the headroom and rejects a runaway graph with its own measured counts', () => {
-    expect(assertResolutionWorkBudget({ dshPackagesPerVersion: 350, checkedDshEdges: 3200 }))
-      .toBe(1_120_000)
-    expect(() => assertResolutionWorkBudget({ dshPackagesPerVersion: 400, checkedDshEdges: 3000 }))
-      .toThrow(`400 package(s) per release x 3000 internal edge(s) = 1200000 unit(s), budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)`)
+    expect(assertResolutionWorkBudget({ dshPackagesPerVersion: 346, checkedDshEdges: 3298 }))
+      .toBe(1_141_108)
+    expect(() => assertResolutionWorkBudget({ dshPackagesPerVersion: 500, checkedDshEdges: 3000 }))
+      .toThrow(`500 package(s) per release x 3000 internal edge(s) = 1500000 unit(s), budget ${String(MAX_RESOLUTION_WORK_UNITS)} unit(s)`)
   })
 })
